@@ -1,5 +1,2 @@
 ---
-# PostgreSQL + Patroni role variables (defaults - переопределяются из group_vars/postgres.yml)
-
-# Порт PostgreSQL (может быть переопределен из group_vars/postgres.yml)
 postgresql_port: "5432"

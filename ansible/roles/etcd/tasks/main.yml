@@ -44,14 +44,6 @@
     - etcd
     - etcdctl
 
-- name: Verify etcd installation
-  command: /usr/local/bin/etcd --version
-  register: etcd_version_check
-
-- name: Show etcd version
-  debug:
-    msg: "Installed etcd version: {{ etcd_version_check.stdout }}"
-
 - name: Create etcd configuration
   template:
     src: etcd.conf.yml.j2
@@ -60,32 +52,6 @@
     group: etcd
     mode: '0644'
   notify: restart etcd
-
-- name: Validate etcd configuration file exists and is readable
-  stat:
-    path: /etc/etcd/etcd.yml
-  register: etcd_config_stat
-
-- name: Show configuration file status
-  debug:
-    msg: "ETCD config file: {{ 'EXISTS and READABLE' if etcd_config_stat.stat.exists and etcd_config_stat.stat.readable else 'MISSING or NOT READABLE' }}"
-
-- name: Check etcd configuration syntax (basic validation)
-  command: /usr/local/bin/etcd --version
-  register: etcd_syntax_check
-  failed_when: false
-
-- name: Show etcd version (confirms binary works)
-  debug:
-    msg: "ETCD binary version check: {{ 'PASSED' if etcd_syntax_check.rc == 0 else 'FAILED' }}"
-
-- name: Display generated etcd configuration
-  command: cat /etc/etcd/etcd.yml
-  register: etcd_config_content
-
-- name: Show etcd configuration
-  debug:
-    msg: "{{ etcd_config_content.stdout_lines }}"
 
 - name: Create etcd systemd service
   template:
@@ -121,20 +87,3 @@
     service_retries: 10
     service_check_delay: 5
     log_lines: 100
-
-- name: Check if etcd process is running
-  command: pgrep -f etcd
-  register: etcd_process
-  failed_when: false
-
-- name: Show etcd process info
-  debug:
-    msg: "etcd process: {{ etcd_process.stdout if etcd_process.rc == 0 else 'not running' }}"
-
-- name: Check if etcd is listening on correct port
-  wait_for:
-    port: "{{ etcd_client_port }}"
-    host: "{{ ansible_facts.default_ipv4.address }}"
-    delay: 5
-    timeout: 30
-  register: port_check

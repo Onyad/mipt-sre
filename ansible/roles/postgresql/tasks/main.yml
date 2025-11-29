@@ -1,6 +1,4 @@
 ---
-# PostgreSQL + Patroni installation and configuration tasks
-
 - name: Update apt cache
   apt:
     update_cache: yes
@@ -12,7 +10,7 @@
     update_cache: yes
   become: yes
 
-- name: Install PostgreSQL and dependencies from default repos
+- name: Install PostgreSQL and dependencies
   apt:
     name:
       - postgresql-{{ postgresql_version }}
@@ -22,33 +20,6 @@
       - python3-virtualenv
       - libpq-dev
     state: present
-  become: yes
-
-# - name: Create patroni user FIRST
-#   user:
-#     name: patroni
-#     system: yes
-#     groups: postgres
-#     shell: /bin/bash
-#     home: /var/lib/patroni
-#     createhome: yes
-#   become: yes
-
-- name: Stop PostgreSQL default service (if running)
-  systemd:
-    name: postgresql
-    state: stopped
-    enabled: no
-  become: yes
-  failed_when: false
-
-- name: Create virtual environment with proper ownership
-  file:
-    path: /opt/patroni-venv
-    state: directory
-    owner: postgres
-    group: postgres
-    mode: '0755'
   become: yes
 
 - name: Create virtual environment
@@ -106,22 +77,6 @@
     - /var/run/postgresql
   become: yes
 
-- name: Fix PostgreSQL data directory ownership
-  file:
-    path: /var/lib/postgresql
-    owner: postgres
-    group: postgres
-    recurse: yes
-  become: yes
-
-- name: Fix PostgreSQL runtime directory ownership
-  file:
-    path: /var/run/postgresql
-    owner: postgres
-    group: postgres
-    mode: '0755'
-  become: yes
-
 - name: Create patroni configuration
   template:
     src: patroni.yml.j2
@@ -129,7 +84,6 @@
     owner: postgres
     group: postgres
     mode: '0640'
-  # notify: restart patroni
   become: yes
 
 - name: Create patroni systemd service
@@ -141,20 +95,12 @@
     mode: '0644'
   notify:
     - reload systemd
-    # - restart patroni
   become: yes
 
 - name: Reload systemd daemon
   systemd:
     daemon_reload: yes
   become: yes
-
-# - name: Stop etcd if running (for clean restart)
-#   systemd:
-#     name: patroni
-#     state: stopped
-#   failed_when: false
-#   become: yes
 
 - name: Manage Patroni service
   include_role:
@@ -163,45 +109,4 @@
     service_name: patroni
     service_timeout: "{{ patroni_service_timeout | default(30) }}"
     service_retries: "{{ patroni_service_retries | default(5) }}"
-
-# - name: Check if patroni process is running
-#   command: pgrep -f patroni
-#   register: patroni_process
-#   failed_when: false
-
-# - name: Show patroni process info
-#   debug:
-#     msg: "Patroni process: {{ patroni_process.stdout if patroni_process.rc == 0 else 'not running' }}"
-
-# - name: Check if PostgreSQL is listening on correct port
-#   wait_for:
-#     port: "{{ postgresql_port | default(5432) }}"
-#     host: "{{ ansible_facts.default_ipv4.address }}"
-#     delay: 5
-#     timeout: 30
-#   register: port_check
-
-# - name: Show port check result
-#   debug:
-#     msg: "Port {{ postgresql_port | default(5432) }} is {{ 'OPEN' if port_check.succeeded else 'CLOSED' }}"
-
-# - name: Check network listening ports
-#   command: netstat -tlnp | grep :{{ postgresql_port | default(5432) }}
-#   register: netstat_result
-#   failed_when: false
-
-# - name: Show network status
-#   debug:
-#     msg: "Network status: {{ netstat_result.stdout if netstat_result.rc == 0 else 'Port not listening' }}"
-
-# - name: Test PostgreSQL connectivity
-#   command: |
-#     /usr/bin/pg_isready -h {{ ansible_facts.default_ipv4.address }} -p {{ postgresql_port | default(5432) }}
-#   register: postgresql_health
-#   retries: 3
-#   delay: 5
-#   until: postgresql_health.rc == 0
-
-# - name: Show PostgreSQL health status
-#   debug:
-#     msg: "PostgreSQL health: {{ postgresql_health.stdout if postgresql_health.rc == 0 else 'UNHEALTHY' }}"
+    log_lines: 100
