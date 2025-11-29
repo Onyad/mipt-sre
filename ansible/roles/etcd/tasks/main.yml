@@ -111,38 +111,16 @@
     state: absent
   when: etcd_clean_data | default(false)
 
-- name: Check and ensure etcd service is running
-  block:
-    - name: Get etcd service status
-      systemd:
-        name: etcd
-      register: etcd_status
-
-    - name: Wait for etcd service to be active
-      systemd:
-        name: etcd
-        state: started
-      register: etcd_service
-      until: etcd_service.status.ActiveState == "active"
-      retries: 10
-      delay: 5
-      when: etcd_status.status.ActiveState != "active"
-
-  rescue:
-    - name: Get etcd logs on failure
-      command: journalctl -u etcd.service --no-pager -n 100
-      register: etcd_logs
-      
-    - name: Display etcd logs
-      debug:
-        msg: "{{ etcd_logs.stdout_lines }}"
-        
-    - name: Fail with detailed message
-      fail:
-        msg: |
-          etcd service failed to start properly.
-          Service state: {{ etcd_status.status.ActiveState | default('unknown') }}
-          Check the logs above for details.
+- name: Manage etcd service
+  include_role:
+    name: service_manager
+  vars:
+    service_name: etcd
+    service_state: started
+    service_enabled: yes
+    service_retries: 10
+    service_check_delay: 5
+    log_lines: 100
 
 - name: Check if etcd process is running
   command: pgrep -f etcd

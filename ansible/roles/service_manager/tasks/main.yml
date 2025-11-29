@@ -1,12 +1,5 @@
 ---
-- name: "Restart {{ service_name }} if requested"
-  ansible.builtin.systemd:
-    name: "{{ service_name }}"
-    state: restarted
-    daemon_reload: yes
-  become: yes
-  when: service_restart | default(false) | bool
-  
+
 - name: "Ensure {{ service_name }} service is started and enabled"
   ansible.builtin.systemd:
     name: "{{ service_name }}"
@@ -16,6 +9,14 @@
   become: yes
   register: service_result
 
+- name: "Restart {{ service_name }} if requested"
+  ansible.builtin.systemd:
+    name: "{{ service_name }}"
+    state: restarted
+    daemon_reload: yes
+  become: yes
+  when: service_restart | default(false) | bool
+  
 - name: "Manage service {{ service_name }}"
   block:
     - name: "Verify {{ service_name }} is active"
