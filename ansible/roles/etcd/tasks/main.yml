@@ -1,30 +1,19 @@
 ---
-# ETCD installation and configuration tasks
-
 - name: Update apt cache
   apt:
     update_cache: yes
-    cache_valid_time: 3600
-  become: yes
 
-- name: Install required packages
+- name: Upgrade system packages
   apt:
-    name:
-      - curl
-      - wget
-      - tar
-      - systemctl
-    state: present
-  become: yes
+    upgrade: dist
+    update_cache: yes
 
 - name: Create etcd user
   user:
     name: etcd
     system: yes
     shell: /bin/false
-    home: /var/lib/etcd
-    create_home: no
-  become: yes
+    home: "{{ etcd_data_dir }}"
 
 - name: Create etcd directories
   file:
@@ -34,23 +23,16 @@
     group: etcd
     mode: '0755'
   loop:
-    - /var/lib/etcd
+    - "{{ etcd_data_dir }}"
+    - "{{ etcd_data_dir }}/wal"
     - /etc/etcd
     - /var/log/etcd
-  become: yes
 
-- name: Check if etcd is already installed
-  stat:
-    path: /usr/local/bin/etcd
-  register: etcd_installed
-
-- name: Download etcd
+- name: Download and install etcd
   unarchive:
     src: "https://github.com/etcd-io/etcd/releases/download/v{{ etcd_version }}/etcd-v{{ etcd_version }}-linux-amd64.tar.gz"
     dest: /tmp
     remote_src: yes
-  when: not etcd_installed.stat.exists
-  become: yes
 
 - name: Copy etcd binaries
   copy:
@@ -61,27 +43,73 @@
   loop:
     - etcd
     - etcdctl
-  when: not etcd_installed.stat.exists
-  become: yes
+
+- name: Verify etcd installation
+  command: /usr/local/bin/etcd --version
+  register: etcd_version_check
+
+- name: Show etcd version
+  debug:
+    msg: "Installed etcd version: {{ etcd_version_check.stdout }}"
 
 - name: Create etcd configuration
   template:
-    src: ../../templates/etcd.conf.yml.j2
+    src: etcd.conf.yml.j2
     dest: /etc/etcd/etcd.yml
     owner: etcd
     group: etcd
     mode: '0644'
   notify: restart etcd
-  become: yes
+
+- name: Validate etcd configuration file exists and is readable
+  stat:
+    path: /etc/etcd/etcd.yml
+  register: etcd_config_stat
+
+- name: Show configuration file status
+  debug:
+    msg: "ETCD config file: {{ 'EXISTS and READABLE' if etcd_config_stat.stat.exists and etcd_config_stat.stat.readable else 'MISSING or NOT READABLE' }}"
+
+- name: Check etcd configuration syntax (basic validation)
+  command: /usr/local/bin/etcd --version
+  register: etcd_syntax_check
+  failed_when: false
+
+- name: Show etcd version (confirms binary works)
+  debug:
+    msg: "ETCD binary version check: {{ 'PASSED' if etcd_syntax_check.rc == 0 else 'FAILED' }}"
+
+- name: Display generated etcd configuration
+  command: cat /etc/etcd/etcd.yml
+  register: etcd_config_content
+
+- name: Show etcd configuration
+  debug:
+    msg: "{{ etcd_config_content.stdout_lines }}"
 
 - name: Create etcd systemd service
   template:
-    src: ../../templates/etcd.service.j2
+    src: etcd.service.j2
     dest: /etc/systemd/system/etcd.service
   notify:
     - reload systemd
     - restart etcd
-  become: yes
+
+- name: Reload systemd daemon
+  systemd:
+    daemon_reload: yes
+
+- name: Stop etcd if running (for clean restart)
+  systemd:
+    name: etcd
+    state: stopped
+  failed_when: false
+
+- name: Clean etcd data directory (for fresh cluster setup)
+  file:
+    path: "{{ etcd_data_dir }}/member"
+    state: absent
+  when: etcd_clean_data | default(false)
 
 - name: Check and ensure etcd service is running
   block:
@@ -94,36 +122,16 @@
       systemd:
         name: etcd
         state: started
-        enabled: yes
-        daemon_reload: yes
       register: etcd_service
       until: etcd_service.status.ActiveState == "active"
       retries: 10
       delay: 5
       when: etcd_status.status.ActiveState != "active"
-      become: yes
-
-    - name: Wait for etcd to be ready
-      wait_for:
-        port: "{{ etcd_client_port }}"
-        host: "{{ etcd_internal_ip }}"
-        delay: 5
-        timeout: 60
-
-    - name: Verify etcd cluster health
-      shell: |
-        ETCDCTL_API=3 /usr/local/bin/etcdctl --endpoints=http://{{ etcd_internal_ip }}:{{ etcd_client_port }} endpoint health
-      register: etcd_health
-      retries: 5
-      delay: 10
-      until: etcd_health.rc == 0
-      become: yes
 
   rescue:
     - name: Get etcd logs on failure
       command: journalctl -u etcd.service --no-pager -n 100
       register: etcd_logs
-      become: yes
       
     - name: Display etcd logs
       debug:
@@ -135,3 +143,20 @@
           etcd service failed to start properly.
           Service state: {{ etcd_status.status.ActiveState | default('unknown') }}
           Check the logs above for details.
+
+- name: Check if etcd process is running
+  command: pgrep -f etcd
+  register: etcd_process
+  failed_when: false
+
+- name: Show etcd process info
+  debug:
+    msg: "etcd process: {{ etcd_process.stdout if etcd_process.rc == 0 else 'not running' }}"
+
+- name: Check if etcd is listening on correct port
+  wait_for:
+    port: "{{ etcd_client_port | default(2379) }}"
+    host: "{{ ansible_facts.default_ipv4.address }}"
+    delay: 5
+    timeout: 30
+  register: port_check

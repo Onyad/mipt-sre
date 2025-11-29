@@ -84,6 +84,15 @@
     dest: /etc/logrotate.d/haproxy
   become: yes
 
+- name: Create HAProxy systemd service
+  template:
+    src: haproxy.service.j2
+    dest: /etc/systemd/system/haproxy.service
+  notify:
+    - reload systemd
+    - restart haproxy
+  become: yes
+
 - name: Check and ensure HAProxy service is running
   block:
     - name: Get HAProxy service status

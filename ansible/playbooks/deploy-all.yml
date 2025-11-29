@@ -36,9 +36,9 @@
       include_tasks: postgresql.yml
       when: inventory_hostname in groups['postgres']
     
-    - name: Include HAProxy deployment
-      include_tasks: haproxy.yml
-      when: inventory_hostname in groups['haproxy']
+    # - name: Include HAProxy deployment
+    #   include_tasks: haproxy.yml
+    #   when: inventory_hostname in groups['haproxy']
 
   handlers:
     # ETCD handlers

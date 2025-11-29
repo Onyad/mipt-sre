@@ -4,5 +4,3 @@
 - name: Deploy PostgreSQL with Patroni
   include_role:
     name: postgresql
-  vars:
-    ansible_become: yes
