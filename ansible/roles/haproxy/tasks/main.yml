@@ -34,15 +34,6 @@
   notify: restart haproxy
   become: yes
 
-- name: Create HAProxy stats configuration
-  template:
-    src: haproxy-stats.cfg.j2
-    dest: /etc/haproxy/haproxy-stats.cfg
-    owner: haproxy
-    group: haproxy
-    mode: '0644'
-  notify: restart haproxy
-  become: yes
 
 - name: Configure HAProxy sysctl settings
   sysctl:

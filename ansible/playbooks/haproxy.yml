@@ -1,176 +1,21 @@
 ---
-# HAProxy deployment tasks
-- name: Update apt cache
-  apt:
-    update_cache: yes
+# HAProxy deployment playbook using role
+- name: Deploy HAProxy load balancer
+  hosts: haproxy
+  become: yes
+  gather_facts: yes
+  
+  roles:
+    - haproxy
 
-- name: Upgrade system packages
-  apt:
-    upgrade: dist
-    update_cache: yes
-
-- name: Install HAProxy
-  apt:
-    name: haproxy
-    state: present
-
-- name: Create haproxy user if not exists
-  user:
-    name: haproxy
-    system: yes
-    shell: /bin/false
-    state: present
-
-- name: Create haproxy directories
-  file:
-    path: "{{ item }}"
-    state: directory
-    owner: haproxy
-    group: haproxy
-    mode: '0755'
-  loop:
-    - /var/lib/haproxy
-    - /var/log/haproxy
-
-- name: Configure HAProxy
-  template:
-    src: ../templates/haproxy.cfg.j2
-    dest: /etc/haproxy/haproxy.cfg
-    backup: yes
-  notify: restart haproxy
-
-- name: Validate haproxy configuration file exists and is readable
-  stat:
-    path: /etc/haproxy/haproxy.cfg
-  register: haproxy_config_stat
-
-- name: Show configuration file status
-  debug:
-    msg: "HAProxy config file: {{ 'EXISTS and READABLE' if haproxy_config_stat.stat.exists and haproxy_config_stat.stat.readable else 'MISSING or NOT READABLE' }}"
-
-- name: Check haproxy configuration syntax
-  command: /usr/sbin/haproxy -f /etc/haproxy/haproxy.cfg -c
-  register: haproxy_syntax_check
-  failed_when: false
-
-- name: Show haproxy syntax check result
-  debug:
-    msg: "HAProxy configuration syntax: {{ 'VALID' if haproxy_syntax_check.rc == 0 else 'INVALID' }}"
-
-- name: Display generated haproxy configuration
-  command: cat /etc/haproxy/haproxy.cfg
-  register: haproxy_config_content
-
-- name: Show haproxy configuration
-  debug:
-    msg: "{{ haproxy_config_content.stdout_lines }}"
-
-- name: Create haproxy systemd service
-  template:
-    src: ../templates/haproxy.service.j2
-    dest: /etc/systemd/system/haproxy.service
-  notify:
-    - reload systemd
-    - restart haproxy
-
-- name: Reload systemd daemon
-  systemd:
-    daemon_reload: yes
-
-- name: Stop haproxy if running (for clean restart)
-  systemd:
-    name: haproxy
-    state: stopped
-  failed_when: false
-
-- name: Check and ensure HAProxy service is running
-  block:
-    - name: Get HAProxy service status
-      systemd:
-        name: haproxy
-      register: haproxy_status
-
-    - name: Wait for HAProxy service to be active
-      systemd:
-        name: haproxy
-        state: started
-        enabled: yes
-        daemon_reload: yes
-      register: haproxy_service
-      until: haproxy_service.status.ActiveState == "active"
-      retries: 10
-      delay: 5
-      when: haproxy_status.status.ActiveState != "active"
-
-  rescue:
-    - name: Get HAProxy logs on failure
-      command: journalctl -u haproxy.service --no-pager -n 100
-      register: haproxy_logs
-      
-    - name: Display HAProxy logs
+  post_tasks:
+    - name: Display HAProxy deployment status
       debug:
-        msg: "{{ haproxy_logs.stdout_lines }}"
-        
-    - name: Fail with detailed message
-      fail:
+        msg: "HAProxy has been successfully deployed on {{ inventory_hostname }}"
+
+    - name: Show HAProxy access information
+      debug:
         msg: |
-          HAProxy service failed to start properly.
-          Service state: {{ haproxy_status.status.ActiveState | default('unknown') }}
-          Check the logs above for details.
-
-- name: Check if haproxy process is running
-  command: pgrep -f haproxy
-  register: haproxy_process
-  failed_when: false
-
-- name: Show haproxy process info
-  debug:
-    msg: "HAProxy process: {{ haproxy_process.stdout if haproxy_process.rc == 0 else 'not running' }}"
-
-- name: Check if HAProxy is listening on correct ports
-  wait_for:
-    port: "{{ item }}"
-    host: "{{ ansible_facts.default_ipv4.address }}"
-    delay: 5
-    timeout: 30
-  loop:
-    - "{{ haproxy_stats_port | default(8404) }}"
-    - "{{ haproxy_frontend_port | default(5000) }}"
-  register: port_check
-
-- name: Show port check result
-  debug:
-    msg: "HAProxy ports are {{ 'OPEN' if port_check.results | selectattr('succeeded') | list | length == 2 else 'CLOSED' }}"
-
-- name: Check network listening ports
-  command: netstat -tlnp | grep -E ':(8404|5000)'
-  register: netstat_result
-  failed_when: false
-
-- name: Show network status
-  debug:
-    msg: "Network status: {{ netstat_result.stdout if netstat_result.rc == 0 else 'HAProxy ports not listening' }}"
-
-- name: Test HAProxy stats endpoint
-  uri:
-    url: "http://{{ ansible_facts.default_ipv4.address }}:{{ haproxy_stats_port | default(8404) }}/stats"
-    method: GET
-    timeout: 10
-  register: haproxy_stats
-  failed_when: false
-
-- name: Show HAProxy stats status
-  debug:
-    msg: "HAProxy stats endpoint: {{ 'ACCESSIBLE' if haproxy_stats.status == 200 else 'NOT ACCESSIBLE' }}"
-
-- name: Test HAProxy frontend endpoint
-  uri:
-    url: "http://{{ ansible_facts.default_ipv4.address }}:{{ haproxy_frontend_port | default(5000) }}/"
-    method: GET
-    timeout: 10
-  register: haproxy_frontend
-  failed_when: false
-
-- name: Show HAProxy frontend status
-  debug:
-    msg: "HAProxy frontend endpoint: {{ 'ACCESSIBLE' if haproxy_frontend.status == 200 else 'NOT ACCESSIBLE' }}"
+          HAProxy Statistics: http://{{ ansible_facts.default_ipv4.address }}:{{ haproxy_stats_port }}{{ haproxy_stats_uri }}
+          PostgreSQL Master: {{ ansible_facts.default_ipv4.address }}:{{ haproxy_pg_master_port }}
+          PostgreSQL Replica: {{ ansible_facts.default_ipv4.address }}:{{ haproxy_pg_replica_port }}

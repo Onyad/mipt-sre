@@ -11,3 +11,4 @@ haproxy_pg_replica_port: 5001
 
 # Настройки статистики
 haproxy_stats_uri: "/stats"
+haproxy_stats_password: "admin123"
