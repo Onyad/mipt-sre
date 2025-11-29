@@ -1,0 +1,67 @@
+---
+- name: "Restart {{ service_name }} if requested"
+  ansible.builtin.systemd:
+    name: "{{ service_name }}"
+    state: restarted
+    daemon_reload: yes
+  become: yes
+  when: service_restart | default(false) | bool
+  
+- name: "Ensure {{ service_name }} service is started and enabled"
+  ansible.builtin.systemd:
+    name: "{{ service_name }}"
+    state: "{{ service_state | default('started') }}"
+    enabled: "{{ service_enabled | default(true) }}"
+    daemon_reload: yes  # Добавлено для надежности
+  become: yes
+  register: service_result
+
+- name: "Manage service {{ service_name }}"
+  block:
+    - name: "Verify {{ service_name }} is active"
+      ansible.builtin.systemd:
+        name: "{{ service_name }}"
+      register: service_status
+      become: yes
+      retries: "{{ service_retries | default(10) }}"
+      delay: "{{ service_check_delay | default(3) }}"
+      until: service_status.status.ActiveState == "active"
+      when: service_result.changed
+
+    # Финальная проверка без retries
+    - name: "Final verification of {{ service_name }}"
+      ansible.builtin.systemd:
+        name: "{{ service_name }}"
+      register: final_status
+      become: yes
+      failed_when: final_status.status.ActiveState != "active"
+
+  rescue:
+    - name: "Get {{ service_name }} status details"
+      ansible.builtin.command: "systemctl status {{ service_name }}"
+      register: service_status_detail
+      become: yes
+      ignore_errors: yes
+
+    - name: "Get {{ service_name }} logs on failure"
+      ansible.builtin.command: >
+        journalctl -u {{ service_name }}.service 
+        --no-pager -n {{ log_lines | default(50) }} --since "5 minutes ago"
+      register: service_logs
+      become: yes
+      
+    - name: "Display service status and logs"
+      ansible.builtin.debug:
+        msg: |
+          Service Status:
+          {{ service_status_detail.stdout_lines | default(['Status unavailable']) }}
+          
+          Recent Logs:
+          {{ service_logs.stdout_lines | default(['Logs unavailable']) }}
+        
+    - name: "Fail with detailed message for {{ service_name }}"
+      ansible.builtin.fail:
+        msg: |
+          {{ service_name }} service failed to start properly.
+          Current state: {{ final_status.status.ActiveState | default('unknown') }}
+          Check the status and logs above for details.

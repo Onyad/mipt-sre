@@ -1,0 +1,37 @@
+[Unit]
+Description=HAProxy Load Balancer
+Documentation=https://www.haproxy.org/
+After=network.target
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=notify
+User=haproxy
+Group=haproxy
+
+# Environment variables
+Environment=CONFIG=/etc/haproxy/haproxy.cfg
+Environment=PIDFILE=/var/run/haproxy.pid
+
+# ExecStart
+ExecStart=/usr/sbin/haproxy -f /etc/haproxy/haproxy.cfg -p /var/run/haproxy.pid
+
+# ExecReload
+ExecReload=/usr/sbin/haproxy -f /etc/haproxy/haproxy.cfg -p /var/run/haproxy.pid -sf $MAINPID
+
+# Restart configuration
+Restart=on-failure
+RestartSec=5
+LimitNOFILE=40000
+
+# Security
+NoNewPrivileges=true
+
+# Logging
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=haproxy
+
+[Install]
+WantedBy=multi-user.target

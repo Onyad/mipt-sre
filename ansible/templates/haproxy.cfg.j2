@@ -1,0 +1,28 @@
+global
+    daemon
+    maxconn 4096
+
+defaults
+    mode tcp
+    timeout connect 5000ms
+    timeout client 50000ms
+    timeout server 50000ms
+
+listen stats
+    bind *:{{ haproxy_stats_port }}
+    stats enable
+    stats uri {{ haproxy_stats_uri }}
+    stats refresh 30s
+
+listen postgres_master
+    bind *:{{ haproxy_pg_master_port }}
+    mode tcp
+    option httpchk GET /primary
+    server postgres-1 {{ hostvars['postgres-1']['patroni_internal_ip'] }}:5432 check port 8008 inter 2s rise 3 fall 2
+    server postgres-2 {{ hostvars['postgres-2']['patroni_internal_ip'] }}:5432 check port 8008 inter 2s rise 3 fall 2 backup
+
+listen postgres_replica
+    bind *:{{ haproxy_pg_replica_port }}
+    mode tcp
+    option httpchk GET /replica
+    server postgres-2 {{ hostvars['postgres-2']['patroni_internal_ip'] }}:5432 check port 8008 inter 2s rise 3 fall 2

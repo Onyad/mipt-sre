@@ -1,0 +1,6 @@
+---
+# ETCD role variables
+
+etcd_version: "3.5.9"
+etcd_data_dir: "/var/lib/etcd"
+etcd_log_dir: "/var/log/etcd"

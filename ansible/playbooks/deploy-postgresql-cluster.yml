@@ -1,0 +1,20 @@
+---
+- name: Deploy PostgreSQL HA Cluster with Patroni
+  hosts: localhost
+  gather_facts: false
+  tasks:
+    - name: Display deployment start message
+      debug:
+        msg: "Starting PostgreSQL HA Cluster deployment with ETCD, Patroni, and HAProxy"
+
+- import_playbook: etcd-cluster.yml
+- import_playbook: postgresql-cluster.yml  
+- import_playbook: haproxy-setup.yml
+
+- name: Deployment Complete
+  hosts: localhost
+  gather_facts: false
+  tasks:
+    - name: Display deployment completion message
+      debug:
+        msg: "PostgreSQL HA Cluster deployment completed successfully!"

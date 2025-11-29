@@ -1,0 +1,166 @@
+# Общая конфигурация для Ansible и Helm
+# Адаптирована под существующий Kubernetes кластер
+
+# ============================================
+# КЛАСТЕРНЫЕ НАСТРОЙКИ
+# ============================================
+cluster_name: "postgresql-cluster"
+
+# ============================================
+# KUBERNETES КОНФИГУРАЦИЯ
+# ============================================
+kubernetes:
+  cluster:
+    server: "https://77.105.182.79:6443"
+    insecure_skip_tls_verify: true
+  context:
+    name: "student14@kubernetes"
+    namespace: "sre-cource-student-14"
+    user: "student14"
+  service:
+    type: "ClusterIP"
+
+# ============================================
+# ВЕРСИИ ПО
+# ============================================
+versions:
+  etcd: "3.5.9"
+  postgresql: "15"
+  patroni: "3.0.4"
+  api: "latest"
+
+# ============================================
+# СЕТЕВЫЕ НАСТРОЙКИ
+# ============================================
+network:
+  # ETCD порты
+  etcd_peer_port: 2380
+  etcd_client_port: 2379
+  
+  # PostgreSQL порт
+  postgresql_port: 5432
+  
+  # HAProxy порты
+  haproxy_stats_port: 8404
+  haproxy_pg_master_port: 5000
+  haproxy_pg_replica_port: 5001
+  
+  # API порт
+  api_port: 8080
+
+# ============================================
+# СЕРВЕРЫ (из inventory)
+# ============================================
+servers:
+  haproxy:
+    host: "192.168.1.88"
+    port: 34022
+    internal_ip: "{{ ansible_default_ipv4.address }}"
+  
+  # ETCD серверы
+  etcd:
+    - host: "77.105.182.79"
+      port: 34025
+      node_id: 1
+      internal_ip: "{{ ansible_default_ipv4.address }}"
+    - host: "77.105.182.79"
+      port: 34026
+      node_id: 2
+      internal_ip: "{{ ansible_default_ipv4.address }}"
+    - host: "77.105.182.79"
+      port: 34027
+      node_id: 3
+      internal_ip: "{{ ansible_default_ipv4.address }}"
+  
+  # PostgreSQL серверы
+  postgresql:
+    - host: "77.105.182.79"
+      port: 34023
+      node_id: 1
+      role: "master"
+      internal_ip: "{{ ansible_default_ipv4.address }}"
+    - host: "77.105.182.79"
+      port: 34024
+      node_id: 2
+      role: "replica"
+      internal_ip: "{{ ansible_default_ipv4.address }}"
+
+# ============================================
+# БАЗА ДАННЫХ
+# ============================================
+database:
+  name: "autobase"
+  app_username: "autobase_user"
+  app_password: "autobase_password"
+  postgres_password: "postgres_password"
+  replicator_password: "replicator_password"
+  
+  # Настройки для подключения через HAProxy
+  connection:
+    host: "{{ servers.haproxy.host }}"
+    master_port: "{{ network.haproxy_pg_master_port }}"
+    replica_port: "{{ network.haproxy_pg_replica_port }}"
+
+# ============================================
+# ПРИЛОЖЕНИЕ
+# ============================================
+application:
+  name: "autobase-api"
+  repository: "ghcr.io/ldest/mfti-course/api"
+  namespace: "sre-cource-student-14"  # Ваш namespace
+  replicas: 2
+  
+  # Ingress настройки
+  ingress:
+    enabled: true
+    class_name: "nginx-ingress"
+    host: "autobase-student14.k8s.local"
+  
+  # Environment variables
+  env:
+    - name: DATABASE_URL
+      value: "postgresql://$(DB_USER):$(DB_PASSWORD)@$(DB_HOST):$(DB_PORT)/$(DB_NAME)"
+    - name: DB_HOST
+      value: "{{ database.connection.host }}"
+    - name: DB_PORT
+      value: "{{ database.connection.master_port }}"
+    - name: DB_NAME
+      value: "{{ database.name }}"
+    - name: LOG_LEVEL
+      value: "info"
+
+# ============================================
+# РЕСУРСЫ
+# ============================================
+resources:
+  api:
+    limits:
+      cpu: "500m"
+      memory: "512Mi"
+    requests:
+      cpu: "250m"
+      memory: "256Mi"
+
+# ============================================
+# ДИРЕКТОРИИ
+# ============================================
+directories:
+  base_data: "/var/lib"
+  base_log: "/var/log"
+  etcd_data: "{{ directories.base_data }}/etcd"
+  postgresql_data: "{{ directories.base_data }}/postgresql/{{ versions.postgresql }}/main"
+  patroni_log: "{{ directories.base_log }}/patroni"
+
+# ============================================
+# БЕЗОПАСНОСТЬ
+# ============================================
+security:
+  cluster_token: "postgresql-ha-cluster-token"
+  ssh_private_key_file: "~/.ssh/id_rsa"
+  python_interpreter: "/usr/bin/python3"
+
+# ============================================
+# KUBERNETES НАСТРОЙКИ
+# ============================================
+kubernetes_config:
+  haproxy_stats_uri: "/stats"

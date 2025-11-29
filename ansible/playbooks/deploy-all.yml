@@ -1,0 +1,68 @@
+---
+- name: Deploy PostgreSQL HA Cluster
+  hosts: etcd,postgres,haproxy
+  become: yes
+  gather_facts: yes
+  vars:
+    # ETCD variables
+    etcd_version: "3.5.9"
+    etcd_cluster_name: "postgresql-cluster"
+    etcd_data_dir: "/var/lib/etcd"
+    etcd_peer_port: 2380
+    etcd_client_port: 2379
+    cluster_token: "etcd-cluster-token"
+    
+    # PostgreSQL variables
+    postgresql_version: "15"  # Default Ubuntu version
+    patroni_version: "3.0.4"
+    postgresql_data_dir: "/var/lib/postgresql/{{ postgresql_version }}/main"
+    patroni_log_dir: "/var/log/patroni"
+    patroni_data_dir: "/var/lib/postgresql/{{ postgresql_version }}/main"
+    cluster_name: "postgresql-cluster"
+    
+    # HAProxy variables
+    haproxy_port: 5000
+    haproxy_stats_port: 8404
+    haproxy_stats_uri: "/stats"
+    haproxy_pg_master_port: 5000
+    haproxy_pg_replica_port: 5001
+  
+  tasks:
+    - name: Include ETCD deployment
+      include_tasks: etcd.yml
+      when: inventory_hostname in groups['etcd']
+
+    - name: Include PostgreSQL deployment
+      include_tasks: postgresql.yml
+      when: inventory_hostname in groups['postgres']
+    
+    - name: Include HAProxy deployment
+      include_tasks: haproxy.yml
+      when: inventory_hostname in groups['haproxy']
+
+  handlers:
+    # ETCD handlers
+    - name: reload systemd
+      systemd:
+        daemon_reload: yes
+      listen: reload systemd
+
+    - name: restart etcd
+      systemd:
+        name: etcd
+        state: restarted
+      listen: restart etcd
+
+    # PostgreSQL handlers
+    - name: restart patroni
+      systemd:
+        name: patroni
+        state: restarted
+      listen: restart patroni
+
+    # HAProxy handlers
+    - name: restart haproxy
+      systemd:
+        name: haproxy
+        state: restarted
+      listen: restart haproxy

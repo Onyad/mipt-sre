@@ -1,0 +1,6 @@
+---
+- name: Setup HAProxy for PostgreSQL
+  hosts: haproxy
+  become: yes
+  roles:
+    - haproxy

@@ -1,0 +1,14 @@
+---
+# HAProxy handlers
+
+- name: restart haproxy
+  systemd:
+    name: haproxy
+    state: restarted
+  become: yes
+
+- name: restart rsyslog
+  systemd:
+    name: rsyslog
+    state: restarted
+  become: yes

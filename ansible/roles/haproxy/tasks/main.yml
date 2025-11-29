@@ -1,0 +1,152 @@
+---
+# HAProxy installation and configuration tasks
+
+- name: Update apt cache
+  apt:
+    update_cache: yes
+    cache_valid_time: 3600
+  become: yes
+
+- name: Install HAProxy and dependencies
+  apt:
+    name:
+      - haproxy
+      - netcat-openbsd
+      - curl
+    state: present
+  become: yes
+
+- name: Create HAProxy SSL directory
+  file:
+    path: /etc/haproxy/ssl
+    state: directory
+    owner: haproxy
+    group: haproxy
+    mode: '0755'
+  become: yes
+
+- name: Create HAProxy configuration
+  template:
+    src: haproxy.cfg.j2
+    dest: /etc/haproxy/haproxy.cfg
+    backup: yes
+    validate: '/usr/sbin/haproxy -f %s -c'
+  notify: restart haproxy
+  become: yes
+
+- name: Create HAProxy stats configuration
+  template:
+    src: haproxy-stats.cfg.j2
+    dest: /etc/haproxy/haproxy-stats.cfg
+    owner: haproxy
+    group: haproxy
+    mode: '0644'
+  notify: restart haproxy
+  become: yes
+
+- name: Configure HAProxy sysctl settings
+  sysctl:
+    name: "{{ item.name }}"
+    value: "{{ item.value }}"
+    state: present
+    sysctl_file: /etc/sysctl.d/99-haproxy.conf
+    reload: yes
+  loop:
+    - { name: "net.core.somaxconn", value: "65535" }
+    - { name: "net.ipv4.tcp_max_syn_backlog", value: "65535" }
+    - { name: "net.core.netdev_max_backlog", value: "5000" }
+  become: yes
+
+- name: Create HAProxy log directory
+  file:
+    path: /var/log/haproxy
+    state: directory
+    owner: haproxy
+    group: adm
+    mode: '0755'
+  become: yes
+
+- name: Configure rsyslog for HAProxy logging
+  lineinfile:
+    path: /etc/rsyslog.d/49-haproxy.conf
+    line: "{{ item }}"
+    create: yes
+    state: present
+  loop:
+    - "local2.*    /var/log/haproxy/haproxy.log"
+    - "& stop"
+  notify: restart rsyslog
+  become: yes
+
+- name: Configure logrotate for HAProxy
+  template:
+    src: haproxy.logrotate.j2
+    dest: /etc/logrotate.d/haproxy
+  become: yes
+
+- name: Check and ensure HAProxy service is running
+  block:
+    - name: Get HAProxy service status
+      systemd:
+        name: haproxy
+      register: haproxy_status
+
+    - name: Wait for HAProxy service to be active
+      systemd:
+        name: haproxy
+        state: started
+        enabled: yes
+      register: haproxy_service
+      until: haproxy_service.status.ActiveState == "active"
+      retries: 10
+      delay: 5
+      when: haproxy_status.status.ActiveState != "active"
+      become: yes
+
+    - name: Wait for HAProxy to be ready
+      wait_for:
+        port: "{{ haproxy_pg_master_port }}"
+        host: "{{ ansible_host }}"
+        delay: 5
+        timeout: 60
+
+    - name: Test HAProxy PostgreSQL connection
+      shell: |
+        echo "SELECT 1;" | nc -w 2 {{ ansible_host }} {{ haproxy_pg_master_port }}
+      register: haproxy_test
+      retries: 5
+      delay: 10
+      until: haproxy_test.rc == 0 or haproxy_test.stdout.find("authentication") != -1
+      become: yes
+
+    - name: Verify HAProxy stats endpoint
+      uri:
+        url: "http://{{ ansible_host }}:{{ haproxy_stats_port }}/stats"
+        method: GET
+        status_code: [200, 401]  # 401 if auth is configured
+      register: haproxy_stats
+      retries: 5
+      delay: 5
+      until: haproxy_stats.status in [200, 401]
+
+    - name: Display HAProxy status
+      debug:
+        msg: "HAProxy on {{ inventory_hostname }} is ready and accepting connections on port {{ haproxy_pg_master_port }}"
+      when: haproxy_test.rc == 0 or haproxy_test.stdout.find("authentication") != -1
+
+  rescue:
+    - name: Get HAProxy logs on failure
+      command: journalctl -u haproxy.service --no-pager -n 100
+      register: haproxy_logs
+      become: yes
+      
+    - name: Display HAProxy logs
+      debug:
+        msg: "{{ haproxy_logs.stdout_lines }}"
+        
+    - name: Fail with detailed message
+      fail:
+        msg: |
+          HAProxy service failed to start properly.
+          Service state: {{ haproxy_status.status.ActiveState | default('unknown') }}
+          Check the logs above for details.

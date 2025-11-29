@@ -1,0 +1,33 @@
+[Unit]
+Description=etcd Key-Value Store
+Documentation=https://github.com/etcd-io/etcd
+After=network.target
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=notify
+User=etcd
+Group=etcd
+
+# Environment variables
+Environment=ETCD_DATA_DIR={{ etcd_data_dir }}
+
+# ExecStart
+ExecStart=/usr/local/bin/etcd --config-file=/etc/etcd/etcd.yml
+
+# Restart configuration
+Restart=on-failure
+RestartSec=5
+LimitNOFILE=40000
+
+# Security
+NoNewPrivileges=true
+
+# Logging
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=etcd
+
+[Install]
+WantedBy=multi-user.target

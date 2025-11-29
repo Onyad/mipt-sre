@@ -1,0 +1,28 @@
+apiVersion: v2
+name: autobase-api
+description: A Helm chart for Autobase API deployment with PostgreSQL HA cluster
+type: application
+version: 0.1.0
+appVersion: "latest"
+
+maintainers:
+  - name: Student14
+    email: student14@example.com
+
+keywords:
+  - autobase
+  - api
+  - postgresql
+  - mfti
+  - patroni
+  - ha
+
+home: https://github.com/ldest/mfti-course
+sources:
+  - https://github.com/ldest/mfti-course
+
+dependencies: []
+
+annotations:
+  category: Database
+  licenses: Apache-2.0

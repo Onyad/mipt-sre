@@ -1,0 +1,12 @@
+# PostgreSQL + Patroni переменные
+
+# Директории для PostgreSQL
+patroni_data_dir: "{{ base_data_dir }}/postgresql/{{ postgresql_version }}/main"
+patroni_log_dir: "{{ base_log_dir }}/patroni"
+
+postgresql_version: "15"
+
+# Database credentials (ВАЖНО: замените на безопасные пароли в production!)
+postgres_password: "SecurePostgresPass123!"
+replicator_password: "SecureReplicatorPass123!"
+admin_password: "SecureAdminPass123!"

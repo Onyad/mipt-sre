@@ -1,0 +1,6 @@
+---
+- name: Setup ETCD Cluster
+  hosts: etcd
+  become: yes
+  roles:
+    - etcd
