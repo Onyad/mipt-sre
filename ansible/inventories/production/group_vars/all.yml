@@ -2,28 +2,20 @@
 # Используют общую конфигурацию из config/common.yml
 
 # ============================================
-# ОСНОВНЫЕ НАСТРОЙКИ (из common.yml)
+# ОБЩИЕ НАСТРОЙКИ ДЛЯ ВСЕХ СЕРВИСОВ
 # ============================================
+
+# Основные настройки кластера
 cluster_name: "postgresql-cluster"
+cluster_token: "postgresql-ha-cluster-token"
 
-# Версии ПО
-etcd_version: "3.5.9"
-postgresql_version: "15"
-patroni_version: "3.0.4"
-
-# Сетевые порты
-etcd_peer_port: 2380
-etcd_client_port: 2379
-postgresql_port: 5432
-
-# Директории
+# Базовые директории
 base_data_dir: "/var/lib"
 base_log_dir: "/var/log"
 
-# Безопасность
-cluster_token: "postgresql-ha-cluster-token"
-
 # SSH настройки
+ansible_user: "Onyad"
+ansible_ssh_common_args: '-o StrictHostKeyChecking=no'
 ansible_ssh_private_key_file: "~/.ssh/id_rsa"
 ansible_python_interpreter: "/usr/bin/python3"
 

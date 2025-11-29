@@ -1,5 +1,13 @@
 # ETCD кластер переменные
 
+# Версия ETCD
+etcd_version: "3.5.9"
+
 # ETCD специфичные настройки
+etcd_cluster_name: "{{ cluster_name }}"
 etcd_data_dir: "{{ base_data_dir }}/etcd"
 etcd_cluster_token: "{{ cluster_token }}"
+
+# Сетевые порты ETCD
+etcd_peer_port: 2380
+etcd_client_port: 2379

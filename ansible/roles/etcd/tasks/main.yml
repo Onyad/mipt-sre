@@ -155,7 +155,7 @@
 
 - name: Check if etcd is listening on correct port
   wait_for:
-    port: "{{ etcd_client_port | default(2379) }}"
+    port: "{{ etcd_client_port }}"
     host: "{{ ansible_facts.default_ipv4.address }}"
     delay: 5
     timeout: 30

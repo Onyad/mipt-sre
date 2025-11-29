@@ -1,16 +1,5 @@
 ---
-# PostgreSQL + Patroni role variables
+# PostgreSQL + Patroni role variables (defaults - переопределяются из group_vars/postgres.yml)
 
-# Версии (переопределяются из group_vars/all.yml)
-patroni_version: "3.0.4"
-postgresql_version: "15"
-
-# Директории (переопределяются из group_vars/postgres.yml)
-patroni_data_dir: "{{'/var/lib/postgresql/' + postgresql_version + '/main'}}"
-patroni_log_dir: "/var/log/patroni"
-
-# Порты
+# Порт PostgreSQL (может быть переопределен из group_vars/postgres.yml)
 postgresql_port: "5432"
-
-# Имя кластера
-cluster_name: "postgresql-cluster"

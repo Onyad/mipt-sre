@@ -6,16 +6,16 @@ name: etcd-{{ etcd_node_id }}
 data-dir: {{ etcd_data_dir }}
 
 # Network configuration
-listen-peer-urls: http://{{ etcd_internal_ip }}:{{ etcd_peer_port | default(2380) }}
-listen-client-urls: http://{{ etcd_internal_ip }}:{{ etcd_client_port | default(2379) }},http://127.0.0.1:{{ etcd_client_port | default(2379) }}
-advertise-client-urls: http://{{ etcd_internal_ip }}:{{ etcd_client_port | default(2379) }}
-initial-advertise-peer-urls: http://{{ etcd_internal_ip }}:{{ etcd_peer_port | default(2380) }}
+listen-peer-urls: http://{{ etcd_internal_ip }}:{{ etcd_peer_port }}
+listen-client-urls: http://{{ etcd_internal_ip }}:{{ etcd_client_port }},http://127.0.0.1:{{ etcd_client_port }}
+advertise-client-urls: http://{{ etcd_internal_ip }}:{{ etcd_client_port }}
+initial-advertise-peer-urls: http://{{ etcd_internal_ip }}:{{ etcd_peer_port }}
 
 # Cluster configuration
-initial-cluster: {% for host in groups['etcd'] %}etcd-{{ hostvars[host]['etcd_node_id'] }}=http://{{ hostvars[host]['etcd_internal_ip'] }}:{{ etcd_peer_port | default(2380) }}{% if not loop.last %},{% endif %}{% endfor %}
+initial-cluster: {% for host in groups['etcd'] %}etcd-{{ hostvars[host]['etcd_node_id'] }}=http://{{ hostvars[host]['etcd_internal_ip'] }}:{{ etcd_peer_port }}{% if not loop.last %},{% endif %}{% endfor %}
 
 initial-cluster-state: new
-initial-cluster-token: {{ cluster_token | default('etcd-cluster-token') }}
+initial-cluster-token: {{ cluster_token }}
 
 # Logging configuration
 logger: zap

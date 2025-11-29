@@ -1,14 +1,13 @@
 # HAProxy переменные
-# Используют общую конфигурацию из config/common.yml
 
-# Порты для HAProxy (из common.yml)
+# HAProxy сервер
+haproxy_host: "192.168.1.88"
+haproxy_port: 34022
+
+# Основные порты HAProxy
 haproxy_stats_port: 8404
 haproxy_pg_master_port: 5000
 haproxy_pg_replica_port: 5001
 
 # Настройки статистики
 haproxy_stats_uri: "/stats"
-
-# HAProxy сервер (из common.yml)
-haproxy_host: "192.168.1.88"
-haproxy_port: 34022

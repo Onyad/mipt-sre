@@ -1,10 +1,15 @@
 # PostgreSQL + Patroni переменные
 
+# Версии PostgreSQL и Patroni
+postgresql_version: "15"
+patroni_version: "3.0.4"
+
 # Директории для PostgreSQL
 patroni_data_dir: "{{ base_data_dir }}/postgresql/{{ postgresql_version }}/main"
 patroni_log_dir: "{{ base_log_dir }}/patroni"
 
-postgresql_version: "15"
+# Сетевые порты
+postgresql_port: 5432
 
 # Database credentials (ВАЖНО: замените на безопасные пароли в production!)
 postgres_password: "SecurePostgresPass123!"

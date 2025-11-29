@@ -161,8 +161,8 @@
     name: service_manager
   vars:
     service_name: patroni
-    service_timeout: 30
-    service_retries: 5
+    service_timeout: "{{ patroni_service_timeout | default(30) }}"
+    service_retries: "{{ patroni_service_retries | default(5) }}"
 
 # - name: Check if patroni process is running
 #   command: pgrep -f patroni

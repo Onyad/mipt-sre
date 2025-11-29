@@ -1,6 +1,5 @@
 ---
-# ETCD role variables
+# ETCD role variables (defaults - переопределяются из group_vars/etcd.yml)
 
-etcd_version: "3.5.9"
-etcd_data_dir: "/var/lib/etcd"
-etcd_log_dir: "/var/log/etcd"
+# Лог-директория ETCD
+etcd_log_dir: "{{ base_log_dir }}/etcd"
