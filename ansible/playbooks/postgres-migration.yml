@@ -1,0 +1,67 @@
+---
+# PostgreSQL database migration playbook
+
+- name: Apply PostgreSQL database migration
+  hosts: postgres
+  become: yes
+  vars:
+    postgres_user: postgres
+    postgres_db: postgres
+  
+  tasks:
+    - name: Create migration SQL file
+      copy:
+        dest: /tmp/migration.sql
+        content: |
+          -- Create sequences
+          CREATE SEQUENCE IF NOT EXISTS public.cities_id_seq;
+          ALTER SEQUENCE cities_id_seq OWNED BY public.cities.id;
+          
+          CREATE SEQUENCE IF NOT EXISTS public.forecast_id_seq;
+          ALTER SEQUENCE forecast_id_seq OWNED BY public.forecast.id;
+          
+          -- Create tables
+          CREATE TABLE IF NOT EXISTS public.cities (
+              id BIGINT PRIMARY KEY NOT NULL DEFAULT nextval('public.cities_id_seq'::regclass),
+              name CHARACTER VARYING(255)
+          );
+          
+          CREATE TABLE IF NOT EXISTS public.forecast (
+              id BIGINT PRIMARY KEY NOT NULL DEFAULT nextval('public.forecast_id_seq'::regclass),
+              "cityId" BIGINT,
+              "dateTime" BIGINT,
+              temperature INTEGER,
+              summary TEXT,
+              FOREIGN KEY ("cityId") REFERENCES public.cities (id)
+                  MATCH SIMPLE ON UPDATE NO ACTION ON DELETE CASCADE
+          );
+        owner: postgres
+        group: postgres
+        mode: '0640'
+    
+    - name: Apply database migration
+      become_user: postgres
+      shell: |
+        psql -p {{ postgresql_port }} -d {{ postgres_db }} -f /tmp/migration.sql
+    
+    - name: Clean up migration file
+      file:
+        path: /tmp/migration.sql
+        state: absent
+    
+    - name: Verify tables were created
+      become_user: postgres
+      shell: |
+        psql -p {{ postgresql_port }} -d {{ postgres_db }} -t -c "
+          SELECT table_name
+          FROM information_schema.tables
+          WHERE table_schema = 'public'
+          AND table_name IN ('cities', 'forecast')
+          ORDER BY table_name;
+        "
+      register: table_check
+    
+    - name: Display created tables
+      debug:
+        msg: "Tables created successfully: {{ table_check.stdout_lines | select('string') | list }}"
+      when: table_check.stdout_lines is defined

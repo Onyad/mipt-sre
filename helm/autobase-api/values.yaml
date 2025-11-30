@@ -64,8 +64,7 @@ env:
   - name: ASPNETCORE_ENVIRONMENT
     value: "Development"
   - name: ConnectionStrings__PgConnection
-    value: "Host=192.168.1.88;Port=5000;Database=autobase;Username=postgres;Password=SecurePostgresPass123!"
-
+    value: "Host=192.168.1.88;Port=5000;Database=postgres;Username=postgres;Password=SecurePostgresPass123!;Connection Idle Lifetime=10;Connection Pruning Interval=10;Keepalive=10;Command Timeout=30;Timeout=15;Internal Command Timeout=60"
 # ============================================
 # SECRETS
 # ============================================
