@@ -38,17 +38,23 @@ spec:
                 secretKeyRef:
                   name: {{ include "autobase-api.fullname" . }}-secret
                   key: db-password
+          # TODO remove
+          {{- if .Values.livenessProbe.enabled }}
           livenessProbe:
             httpGet:
               path: /health
               port: http
             initialDelaySeconds: 30
             periodSeconds: 10
+          {{- end }}
+          # TODO remove
+          {{- if .Values.readinessProbe.enabled }}
           readinessProbe:
             httpGet:
               path: /ready
               port: http
             initialDelaySeconds: 5
             periodSeconds: 5
+          {{- end }}
           resources:
             {{- toYaml .Values.resources | nindent 12 }}

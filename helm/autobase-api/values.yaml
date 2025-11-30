@@ -27,7 +27,7 @@ serviceAccount:
 # ============================================
 service:
   type: ClusterIP
-  port: 8080
+  port: 80
 
 # ============================================
 # INGRESS SETTINGS
@@ -95,3 +95,19 @@ tolerations: []
 # AFFINITY (ограниченные права)
 # ============================================
 affinity: {}
+
+# ============================================
+# HEALTH CHECKS
+# ============================================
+livenessProbe:
+  enabled: false
+readinessProbe:
+  enabled: false
+
+# ============================================
+# CONFIGMAPS
+# ============================================
+configMaps:
+  appConfig:
+    enabled: false  # Disabled by default since we're using environment variables
+    data: {}
