@@ -25,21 +25,11 @@ spec:
             - name: http
               containerPort: {{ .Values.service.port }}
               protocol: TCP
-          # env:
-          #   {{- range .Values.env }}
-          #   - name: {{ .name }}
-          #     value: {{ .value | quote }}
-          #   {{- end }}
-          #   - name: DB_USER
-          #     valueFrom:
-          #       secretKeyRef:
-          #         name: {{ include "autobase-api.fullname" . }}-secret
-          #         key: db-username
-          #   - name: DB_PASSWORD
-          #     valueFrom:
-          #       secretKeyRef:
-          #         name: {{ include "autobase-api.fullname" . }}-secret
-          #         key: db-password
+          env:
+            {{- range .Values.env }}
+            - name: {{ .name }}
+              value: {{ .value | quote }}
+            {{- end }}
           # TODO remove
           {{- if .Values.livenessProbe.enabled }}
           livenessProbe:

@@ -63,6 +63,8 @@ env:
   #   value: "info"
   - name: ASPNETCORE_ENVIRONMENT
     value: "Development"
+  - name: ConnectionStrings__PgConnection
+    value: "Host=192.168.1.88;Port=5000;Database=autobase;Username=postgres;Password=SecurePostgresPass123!"
 
 # ============================================
 # SECRETS
