@@ -35,7 +35,7 @@ service:
 ingress:
   enabled: true
   className: "nginx-ingress"
-  host: "autobase-student14.k8s.local"
+  host: "sre.timk.fans"
 
 # ============================================
 # DATABASE CONFIGURATION
@@ -51,16 +51,6 @@ database:
 # ENVIRONMENT VARIABLES
 # ============================================
 env:
-  # - name: DATABASE_URL
-  #   value: "postgresql://$(DB_USER):$(DB_PASSWORD)@$(DB_HOST):$(DB_PORT)/$(DB_NAME)"
-  # - name: DB_HOST
-  #   value: "192.168.1.88"
-  # - name: DB_PORT
-  #   value: "5000"
-  # - name: DB_NAME
-  #   value: "autobase"
-  # - name: LOG_LEVEL
-  #   value: "info"
   - name: ASPNETCORE_ENVIRONMENT
     value: "Development"
   - name: ConnectionStrings__PgConnection
