@@ -1,63 +1,47 @@
 {{/*
-============================================
-HELPER FUNCTIONS FOR AUTOBASE API CHART
-============================================
-*/}}
-
-{{/*
-Chart name helper
-Returns the name of the chart
+Expand the name of the chart.
 */}}
 {{- define "autobase-api.name" -}}
 {{- default .Chart.Name .Values.nameOverride | trunc 63 | trimSuffix "-" }}
 {{- end }}
 
 {{/*
-Full name helper
-Creates a fully qualified app name
-Example: autobase-api-autobase
+Create a default fully qualified app name.
 */}}
 {{- define "autobase-api.fullname" -}}
-    {{- if .Values.fullnameOverride }}
-        {{- .Values.fullnameOverride | trunc 63 | trimSuffix "-" }}
-    {{- else }}
-        {{- $name := default .Chart.Name .Values.nameOverride }}
-        {{- if contains $name .Release.Name }}
-            {{- .Release.Name | trunc 63 | trimSuffix "-" }}
-        {{- else }}
-            {{- printf "%s-%s" .Release.Name $name | trunc 63 | trimSuffix "-" }}
-        {{- end }}
-    {{- end }}
+{{- if .Values.fullnameOverride }}
+{{- .Values.fullnameOverride | trunc 63 | trimSuffix "-" }}
+{{- else }}
+{{- $name := default .Chart.Name .Values.nameOverride }}
+{{- if contains $name .Release.Name }}
+{{- .Release.Name | trunc 63 | trimSuffix "-" }}
+{{- else }}
+{{- printf "%s-%s" .Release.Name $name | trunc 63 | trimSuffix "-" }}
+{{- end }}
+{{- end }}
 {{- end }}
 
 {{/*
-Chart label helper
-Creates chart name and version label
-Example: autobase-api-0.1.0
+Create chart name and version as used by the chart label.
 */}}
 {{- define "autobase-api.chart" -}}
 {{- printf "%s-%s" .Chart.Name .Chart.Version | replace "+" "_" | trunc 63 | trimSuffix "-" }}
 {{- end }}
 
 {{/*
-Common labels helper
-Returns standard Kubernetes labels
+Common labels
 */}}
 {{- define "autobase-api.labels" -}}
 helm.sh/chart: {{ include "autobase-api.chart" . }}
 {{ include "autobase-api.selectorLabels" . }}
-    {{- if .Chart.AppVersion }}
+{{- if .Chart.AppVersion }}
 app.kubernetes.io/version: {{ .Chart.AppVersion | quote }}
-    {{- end }}
+{{- end }}
 app.kubernetes.io/managed-by: {{ .Release.Service }}
-    {{- with .Values.commonLabels }}
-{{ toYaml . }}
-    {{- end }}
 {{- end }}
 
 {{/*
-Selector labels helper
-Returns labels for pod selection
+Selector labels
 */}}
 {{- define "autobase-api.selectorLabels" -}}
 app.kubernetes.io/name: {{ include "autobase-api.name" . }}
