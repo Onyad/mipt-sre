@@ -15,8 +15,8 @@ PLAYBOOK="ansible/playbooks/deploy-all.yml"
 # PLAYBOOK="ansible/playbooks/postgresql.yml"
 
 # Deploy infrastructure
-echo -e "${YELLOW}🔧 Running Ansible playbook${NC}"
-ansible-playbook -i $INVENTORY $PLAYBOOK
+echo -e "${YELLOW}🔧 Running Ansible playbook with vault${NC}"
+ansible-playbook -i $INVENTORY $PLAYBOOK --vault-password-file=.vault_pass
 
 echo -e "${GREEN}✅ Infrastructure deployed!${NC}"
 echo -e "${YELLOW}🔍 Check services:${NC}"

@@ -24,7 +24,7 @@ fi
 echo "Running Ansible migration playbook..."
 ansible-playbook \
     -i ansible/inventories/production/hosts.yml \
-    ansible/playbooks/postgres-migration.yml
+    ansible/playbooks/postgres-migration.yml  --vault-password-file=.vault_pass
 
 echo "=== Migration completed successfully! ==="
 echo "Tables 'cities' and 'forecast' have been created in the PostgreSQL database."

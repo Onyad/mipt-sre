@@ -2,22 +2,13 @@
 # PostgreSQL + Patroni deployment using role
 # Использует общую конфигурацию и зашифрованные пароли
 
-- name: Load common configuration and vault
-  hosts: localhost
-  gather_facts: false
-  vars_files:
-    - ../../config/common.yml
-    - inventories/production/group_vars/vault.yml
-  tasks:
-    - name: Verify configuration is loaded
-      debug:
-        msg: "Common configuration and vault loaded successfully"
-      when: ansible_verbosity >= 2
-
 - name: Deploy PostgreSQL with Patroni
   hosts: postgres
+  become: yes
+  gather_facts: yes
   vars_files:
     - ../../config/common.yml
-    - inventories/production/group_vars/vault.yml
+    - vault.yml
+    - postgres.yml
   roles:
     - postgresql

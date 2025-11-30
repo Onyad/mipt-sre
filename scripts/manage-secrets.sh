@@ -10,7 +10,7 @@ BLUE='\033[0;34m'
 NC='\033[0m' # No Color
 
 # Configuration
-ANSIBLE_VAULT_FILE="./ansible/inventories/production/group_vars/vault.yml"
+ANSIBLE_VAULT_FILE="./ansible/inventories/production/group_vars/postgres/vault.yml"
 COMMON_CONFIG_FILE="./config/common.yml"
 NAMESPACE="sre-cource-student-14"
 SECRET_NAME="mfti-backend-secrets"

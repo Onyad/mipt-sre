@@ -5,18 +5,6 @@
 # Этот playbook деплоит всю инфраструктуру: ETCD, PostgreSQL, HAProxy
 # Использует общую конфигурацию и зашифрованные пароли
 
-- name: Load common configuration and vault
-  hosts: localhost
-  gather_facts: false
-  vars_files:
-    - ../../config/common.yml
-    - inventories/production/group_vars/vault.yml
-  tasks:
-    - name: Verify configuration is loaded
-      debug:
-        msg: "Common configuration and vault loaded successfully"
-      when: ansible_verbosity >= 2
-
 - name: Deploy ETCD Cluster
   import_playbook: etcd.yml
 

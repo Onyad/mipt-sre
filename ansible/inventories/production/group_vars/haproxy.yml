@@ -17,5 +17,3 @@ haproxy_pg_port: "{{ database.connection.master_port }}"
 # НАСТРОЙКИ СТАТИСТИКИ
 # ============================================
 haproxy_stats_uri: "/stats"
-# ВАЖНО: Пароль перенесен в vault для безопасности
-haproxy_stats_password: "{{ vault_haproxy_stats_password }}"

@@ -8,6 +8,9 @@
     postgres_user: postgres
     postgres_db: postgres
   
+  vars_files:
+    - ../../config/common.yml
+
   tasks:
     - name: Create migration SQL file
       copy:
