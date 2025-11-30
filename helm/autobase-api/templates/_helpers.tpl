@@ -63,15 +63,3 @@ Returns labels for pod selection
 app.kubernetes.io/name: {{ include "autobase-api.name" . }}
 app.kubernetes.io/instance: {{ .Release.Name }}
 {{- end }}
-
-{{/*
-Service account name helper
-Returns the name of the service account to use
-*/}}
-{{- define "autobase-api.serviceAccountName" -}}
-    {{- if .Values.serviceAccount.create }}
-        {{- default (include "autobase-api.fullname" .) .Values.serviceAccount.name }}
-    {{- else }}
-        {{- default "default" .Values.serviceAccount.name }}
-    {{- end }}
-{{- end }}

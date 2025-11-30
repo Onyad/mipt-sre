@@ -14,15 +14,6 @@ image:
   tag: "latest"
 
 # ============================================
-# SERVICE ACCOUNT
-# ============================================
-serviceAccount:
-  # Используем существующий service account "student14"
-  create: false
-  name: "student14"
-  annotations: {}
-
-# ============================================
 # SERVICE SETTINGS
 # ============================================
 service:

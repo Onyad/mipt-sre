@@ -30,23 +30,17 @@ spec:
             - name: {{ .name }}
               value: {{ .value | quote }}
             {{- end }}
-          # TODO remove
-          {{- if .Values.livenessProbe.enabled }}
           livenessProbe:
             httpGet:
-              path: /health
-              port: http
-            initialDelaySeconds: 30
+              path: /swagger/index.html
+              port: 80
+            initialDelaySeconds: 5
             periodSeconds: 10
-          {{- end }}
-          # TODO remove
-          {{- if .Values.readinessProbe.enabled }}
           readinessProbe:
             httpGet:
-              path: /ready
-              port: http
+              path: /swagger/index.html
+              port: 80
             initialDelaySeconds: 5
             periodSeconds: 5
-          {{- end }}
           resources:
             {{- toYaml .Values.resources | nindent 12 }}
