@@ -117,17 +117,17 @@ application:
     host: "autobase-student14.k8s.local"
   
   # Environment variables
-  env:
-    - name: DATABASE_URL
-      value: "postgresql://$(DB_USER):$(DB_PASSWORD)@$(DB_HOST):$(DB_PORT)/$(DB_NAME)"
-    - name: DB_HOST
-      value: "{{ database.connection.host }}"
-    - name: DB_PORT
-      value: "{{ database.connection.master_port }}"
-    - name: DB_NAME
-      value: "{{ database.name }}"
-    - name: LOG_LEVEL
-      value: "info"
+  # env:
+  #   - name: DATABASE_URL
+  #     value: "postgresql://$(DB_USER):$(DB_PASSWORD)@$(DB_HOST):$(DB_PORT)/$(DB_NAME)"
+  #   - name: DB_HOST
+  #     value: "{{ database.connection.host }}"
+  #   - name: DB_PORT
+  #     value: "{{ database.connection.master_port }}"
+  #   - name: DB_NAME
+  #     value: "{{ database.name }}"
+  #   - name: LOG_LEVEL
+  #     value: "info"
 
 # ============================================
 # РЕСУРСЫ
@@ -135,11 +135,11 @@ application:
 resources:
   api:
     limits:
-      cpu: "500m"
-      memory: "512Mi"
+      cpu: "100m"
+      memory: "128Mi"
     requests:
-      cpu: "250m"
-      memory: "256Mi"
+      cpu: "100m"
+      memory: "128Mi"
 
 # ============================================
 # ДИРЕКТОРИИ

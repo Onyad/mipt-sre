@@ -51,16 +51,18 @@ database:
 # ENVIRONMENT VARIABLES
 # ============================================
 env:
-  - name: DATABASE_URL
-    value: "postgresql://$(DB_USER):$(DB_PASSWORD)@$(DB_HOST):$(DB_PORT)/$(DB_NAME)"
-  - name: DB_HOST
-    value: "192.168.1.88"
-  - name: DB_PORT
-    value: "5000"
-  - name: DB_NAME
-    value: "autobase"
-  - name: LOG_LEVEL
-    value: "info"
+  # - name: DATABASE_URL
+  #   value: "postgresql://$(DB_USER):$(DB_PASSWORD)@$(DB_HOST):$(DB_PORT)/$(DB_NAME)"
+  # - name: DB_HOST
+  #   value: "192.168.1.88"
+  # - name: DB_PORT
+  #   value: "5000"
+  # - name: DB_NAME
+  #   value: "autobase"
+  # - name: LOG_LEVEL
+  #   value: "info"
+  - name: ASPNETCORE_ENVIRONMENT
+    value: "Development"
 
 # ============================================
 # SECRETS
@@ -75,11 +77,11 @@ secrets:
 # ============================================
 resources:
   limits:
-    cpu: 500m
-    memory: 512Mi
+    cpu: 100m
+    memory: 128Mi
   requests:
-    cpu: 250m
-    memory: 256Mi
+    cpu: 100m
+    memory: 128Mi
 
 # ============================================
 # NODE SELECTOR (ограниченные права)
