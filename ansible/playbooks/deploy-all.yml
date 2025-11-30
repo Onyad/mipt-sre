@@ -1,10 +1,4 @@
 ---
-# ============================================
-# DEPLOY ALL INFRASTRUCTURE COMPONENTS
-# ============================================
-# Этот playbook деплоит всю инфраструктуру: ETCD, PostgreSQL, HAProxy
-# Использует общую конфигурацию и зашифрованные пароли
-
 - name: Deploy ETCD Cluster
   import_playbook: etcd.yml
 

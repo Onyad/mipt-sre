@@ -1,7 +1,4 @@
 ---
-# ETCD deployment using role
-# Использует общую конфигурацию
-
 - name: Deploy ETCD
   hosts: etcd
   become: yes

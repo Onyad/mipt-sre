@@ -1,6 +1,4 @@
 ---
-# PostgreSQL database migration playbook
-
 - name: Apply PostgreSQL database migration
   hosts: postgres
   become: yes

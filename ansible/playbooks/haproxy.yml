@@ -1,7 +1,4 @@
 ---
-# HAProxy deployment with Patroni
-# Использует общую конфигурацию и зашифрованные пароли
-
 - name: Deploy HAProxy with Patroni
   hosts: haproxy
   become: yes

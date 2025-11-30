@@ -5,7 +5,7 @@
     name: "{{ service_name }}"
     state: "{{ service_state | default('started') }}"
     enabled: "{{ service_enabled | default(true) }}"
-    daemon_reload: yes  # Добавлено для надежности
+    daemon_reload: yes
   become: yes
   register: service_result
 
@@ -29,7 +29,6 @@
       until: service_status.status.ActiveState == "active"
       when: service_result.changed
 
-    # Финальная проверка без retries
     - name: "Final verification of {{ service_name }}"
       ansible.builtin.systemd:
         name: "{{ service_name }}"

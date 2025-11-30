@@ -1,7 +1,4 @@
 ---
-# PostgreSQL + Patroni deployment using role
-# Использует общую конфигурацию и зашифрованные пароли
-
 - name: Deploy PostgreSQL with Patroni
   hosts: postgres
   become: yes

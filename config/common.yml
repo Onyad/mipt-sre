@@ -48,13 +48,11 @@ database:
     master_port: 5000
     replica_port: 5000
   
-  # Имена пользователей (без паролей)
   app_username: "postgres"
   postgres_username: "postgres"
   replicator_username: "replicator"
   admin_username: "admin"
   
-  # Плейсхолдеры для паролей - будут заменены из vault/secrets
   app_password: "{{ vault_postgres_password }}"
   postgres_password: "{{ vault_postgres_password }}"
   replicator_password: "{{ vault_replicator_password }}"
