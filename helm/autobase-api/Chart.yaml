@@ -9,18 +9,6 @@ maintainers:
   - name: Student14
     email: student14@example.com
 
-keywords:
-  - autobase
-  - api
-  - postgresql
-  - mfti
-  - patroni
-  - ha
-
-home: https://github.com/ldest/mfti-course
-sources:
-  - https://github.com/ldest/mfti-course
-
 dependencies: []
 
 annotations:
