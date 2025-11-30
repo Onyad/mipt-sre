@@ -1,6 +1,11 @@
 ---
 # HAProxy handlers
 
+- name: reload systemd
+  systemd:
+    daemon_reload: yes
+  become: yes
+
 - name: restart haproxy
   systemd:
     name: haproxy

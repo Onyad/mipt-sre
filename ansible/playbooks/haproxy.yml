@@ -1,21 +1,4 @@
 ---
-# HAProxy deployment playbook using role
-- name: Deploy HAProxy load balancer
-  hosts: haproxy
-  become: yes
-  gather_facts: yes
-  
-  roles:
-    - haproxy
-
-  post_tasks:
-    - name: Display HAProxy deployment status
-      debug:
-        msg: "HAProxy has been successfully deployed on {{ inventory_hostname }}"
-
-    - name: Show HAProxy access information
-      debug:
-        msg: |
-          HAProxy Statistics: http://{{ ansible_facts.default_ipv4.address }}:{{ haproxy_stats_port }}{{ haproxy_stats_uri }}
-          PostgreSQL Master: {{ ansible_facts.default_ipv4.address }}:{{ haproxy_pg_master_port }}
-          PostgreSQL Replica: {{ ansible_facts.default_ipv4.address }}:{{ haproxy_pg_replica_port }}
+- name: Deploy haproxy with Patroni
+  include_role:
+    name: haproxy

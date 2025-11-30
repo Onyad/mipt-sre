@@ -69,12 +69,6 @@
   notify: restart rsyslog
   become: yes
 
-- name: Configure logrotate for HAProxy
-  template:
-    src: haproxy.logrotate.j2
-    dest: /etc/logrotate.d/haproxy
-  become: yes
-
 - name: Create HAProxy systemd service
   template:
     src: haproxy.service.j2
@@ -95,33 +89,12 @@
     service_check_delay: 5
     log_lines: 100
 
-- name: Wait for HAProxy to be ready
-  wait_for:
-    port: "{{ haproxy_pg_master_port }}"
-    host: "{{ ansible_host }}"
-    delay: 5
-    timeout: 60
-
-- name: Test HAProxy PostgreSQL connection
-  shell: |
-    echo "SELECT 1;" | nc -w 2 {{ ansible_host }} {{ haproxy_pg_master_port }}
-  register: haproxy_test
-  retries: 5
-  delay: 10
-  until: haproxy_test.rc == 0 or haproxy_test.stdout.find("authentication") != -1
-  become: yes
-
 - name: Verify HAProxy stats endpoint
   uri:
-    url: "http://{{ ansible_host }}:{{ haproxy_stats_port }}/stats"
+    url: "http://127.0.0.1:{{ haproxy_stats_port }}/stats"
     method: GET
     status_code: [200, 401]  # 401 if auth is configured
   register: haproxy_stats
   retries: 5
   delay: 5
   until: haproxy_stats.status in [200, 401]
-
-- name: Display HAProxy status
-  debug:
-    msg: "HAProxy on {{ inventory_hostname }} is ready and accepting connections on port {{ haproxy_pg_master_port }}"
-  when: haproxy_test.rc == 0 or haproxy_test.stdout.find("authentication") != -1

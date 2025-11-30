@@ -1,5 +1,4 @@
 global
-    daemon
     maxconn 4096
 
 defaults
@@ -10,6 +9,7 @@ defaults
 
 listen stats
     bind *:{{ haproxy_stats_port }}
+    mode http
     stats enable
     stats uri {{ haproxy_stats_uri }}
     stats refresh 30s

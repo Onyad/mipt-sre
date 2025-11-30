@@ -6,19 +6,23 @@ After=network-online.target
 Wants=network-online.target
 
 [Service]
-Type=notify
+Type=simple
 User=haproxy
 Group=haproxy
 
 # Environment variables
 Environment=CONFIG=/etc/haproxy/haproxy.cfg
-Environment=PIDFILE=/var/run/haproxy.pid
+Environment=PIDFILE=/run/haproxy/haproxy.pid
 
 # ExecStart
-ExecStart=/usr/sbin/haproxy -f /etc/haproxy/haproxy.cfg -p /var/run/haproxy.pid
+ExecStart=/usr/sbin/haproxy -f /etc/haproxy/haproxy.cfg -p /run/haproxy/haproxy.pid
 
 # ExecReload
-ExecReload=/usr/sbin/haproxy -f /etc/haproxy/haproxy.cfg -p /var/run/haproxy.pid -sf $MAINPID
+ExecReload=/usr/sbin/haproxy -f /etc/haproxy/haproxy.cfg -p /run/haproxy/haproxy.pid -sf $MAINPID
+
+# Runtime directory
+RuntimeDirectory=haproxy
+RuntimeDirectoryMode=0755
 
 # Restart configuration
 Restart=on-failure
