@@ -74,14 +74,27 @@ database:
 # ============================================
 env:
 $(yq '.application.env[] | "  - name: \(.name)\n    value: \"\(.value)\""' $COMMON_CONFIG_FILE)
+  - name: ConnectionStrings__PgConnection
+    valueFrom:
+      secretKeyRef:
+        name: mfti-backend-secrets
+        key: database-connection-string
 
 # ============================================
-# SECRETS
+# SECRETS CONFIGURATION
 # ============================================
+# Примечание: пароли будут храниться в Kubernetes Secrets
+# и передаваться в приложение через secretKeyRef
 secrets:
-  database:
-    username: $(yq '.database.app_username' $COMMON_CONFIG_FILE)
-    password: $(yq '.database.app_password' $COMMON_CONFIG_FILE)
+  enabled: true
+  secretName: "mfti-backend-secrets"
+  data:
+    # Connection string будет сгенерирована из переменных окружения
+    database-host: $(yq '.database.connection.host' $COMMON_CONFIG_FILE)
+    database-port: $(yq '.database.connection.master_port' $COMMON_CONFIG_FILE)
+    database-name: $(yq '.database.name' $COMMON_CONFIG_FILE)
+    database-username: $(yq '.database.app_username' $COMMON_CONFIG_FILE)
+    # Пароль будет установлен вручную в Kubernetes Secret
 
 # ============================================
 # RESOURCES

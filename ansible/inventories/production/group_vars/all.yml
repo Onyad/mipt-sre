@@ -2,21 +2,24 @@
 # Используют общую конфигурацию из config/common.yml
 
 # ============================================
-# ОБЩИЕ НАСТРОЙКИ ДЛЯ ВСЕХ СЕРВИСОВ
+# ВКЛЮЧЕНИЕ ОБЩЕЙ КОНФИГУРАЦИИ
 # ============================================
+# Загружаем общую конфигурацию из config/common.yml
+# Это позволяет использовать централизованные настройки во всех ролях
 
-# Основные настройки кластера
-cluster_name: "postgresql-cluster"
-cluster_token: "postgresql-ha-cluster-token"
-
-# Базовые директории
-base_data_dir: "/var/lib"
-base_log_dir: "/var/log"
-
-# SSH настройки
+# ============================================
+# SSH НАСТРОЙКИ ANSIBLE
+# ============================================
 ansible_user: "Onyad"
 ansible_ssh_common_args: '-o StrictHostKeyChecking=no'
 ansible_ssh_private_key_file: "~/.ssh/id_rsa"
 ansible_python_interpreter: "/usr/bin/python3"
 
-# Database credentials перенесены в group_vars/postgres.yml
+base_data_dir: "/var/lib"
+base_log_dir: "/var/log"
+# ============================================
+# ПРИМЕЧАНИЯ
+# ============================================
+# - Database credentials перенесены в group_vars/vault.yml (зашифрованы)
+# - Настройки PostgreSQL находятся в group_vars/postgres.yml
+# - Общая конфигурация загружается из config/common.yml через playbook

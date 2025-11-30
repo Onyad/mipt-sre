@@ -2,11 +2,13 @@
 - name: Update apt cache
   apt:
     update_cache: yes
+  become: yes
 
 - name: Upgrade system packages
   apt:
     upgrade: dist
     update_cache: yes
+  become: yes
 
 - name: Create etcd user
   user:
@@ -14,6 +16,7 @@
     system: yes
     shell: /bin/false
     home: "{{ etcd_data_dir }}"
+  become: yes
 
 - name: Create etcd directories
   file:
@@ -21,18 +24,20 @@
     state: directory
     owner: etcd
     group: etcd
-    mode: '0755'
+    mode: '0777'
   loop:
     - "{{ etcd_data_dir }}"
     - "{{ etcd_data_dir }}/wal"
     - /etc/etcd
     - /var/log/etcd
+  become: yes
 
 - name: Download and install etcd
   unarchive:
     src: "https://github.com/etcd-io/etcd/releases/download/v{{ etcd_version }}/etcd-v{{ etcd_version }}-linux-amd64.tar.gz"
     dest: /tmp
     remote_src: yes
+  become: yes
 
 - name: Copy etcd binaries
   copy:
@@ -43,6 +48,7 @@
   loop:
     - etcd
     - etcdctl
+  become: yes
 
 - name: Create etcd configuration
   template:
@@ -52,6 +58,7 @@
     group: etcd
     mode: '0644'
   notify: restart etcd
+  become: yes
 
 - name: Create etcd systemd service
   template:
@@ -60,22 +67,7 @@
   notify:
     - reload systemd
     - restart etcd
-
-- name: Reload systemd daemon
-  systemd:
-    daemon_reload: yes
-
-- name: Stop etcd if running (for clean restart)
-  systemd:
-    name: etcd
-    state: stopped
-  failed_when: false
-
-- name: Clean etcd data directory (for fresh cluster setup)
-  file:
-    path: "{{ etcd_data_dir }}/member"
-    state: absent
-  when: etcd_clean_data | default(false)
+  become: yes
 
 - name: Manage etcd service
   include_role:

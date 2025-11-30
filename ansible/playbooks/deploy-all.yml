@@ -1,44 +1,27 @@
 ---
-- name: Deploy PostgreSQL HA Cluster
-  hosts: etcd,postgres,haproxy
-  become: yes
-  gather_facts: yes
+# ============================================
+# DEPLOY ALL INFRASTRUCTURE COMPONENTS
+# ============================================
+# Этот playbook деплоит всю инфраструктуру: ETCD, PostgreSQL, HAProxy
+# Использует общую конфигурацию и зашифрованные пароли
+
+- name: Load common configuration and vault
+  hosts: localhost
+  gather_facts: false
+  vars_files:
+    - ../../config/common.yml
+    - inventories/production/group_vars/vault.yml
   tasks:
-    - name: Include ETCD deployment
-      include_tasks: etcd.yml
-      when: inventory_hostname in groups['etcd']
+    - name: Verify configuration is loaded
+      debug:
+        msg: "Common configuration and vault loaded successfully"
+      when: ansible_verbosity >= 2
 
-    - name: Include PostgreSQL deployment
-      include_tasks: postgresql.yml
-      when: inventory_hostname in groups['postgres']
-    
-    - name: Include HAProxy deployment
-      include_tasks: haproxy.yml
-      when: inventory_hostname in groups['haproxy']
+- name: Deploy ETCD Cluster
+  import_playbook: etcd.yml
 
-  handlers:
-    # ETCD handlers
-    - name: reload systemd
-      systemd:
-        daemon_reload: yes
-      listen: reload systemd
+- name: Deploy PostgreSQL with Patroni
+  import_playbook: postgresql.yml
 
-    - name: restart etcd
-      systemd:
-        name: etcd
-        state: restarted
-      listen: restart etcd
-
-    # PostgreSQL handlers
-    - name: restart patroni
-      systemd:
-        name: patroni
-        state: restarted
-      listen: restart patroni
-
-    # HAProxy handlers
-    - name: restart haproxy
-      systemd:
-        name: haproxy
-        state: restarted
-      listen: restart haproxy
+- name: Deploy HAProxy Load Balancer
+  import_playbook: haproxy.yml

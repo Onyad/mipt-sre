@@ -1,17 +1,39 @@
 # PostgreSQL + Patroni переменные
+# Используют общую конфигурацию из config/common.yml и vault
 
-# Версии PostgreSQL и Patroni
-postgresql_version: "15"
-patroni_version: "3.0.4"
+# ============================================
+# ВЕРСИИ ИЗ ОБЩЕЙ КОНФИГУРАЦИИ
+# ============================================
+postgresql_version: "{{ versions.postgresql }}"
+patroni_version: "{{ versions.patroni }}"
 
-# Директории для PostgreSQL
-patroni_data_dir: "{{ base_data_dir }}/postgresql/{{ postgresql_version }}/main"
-patroni_log_dir: "{{ base_log_dir }}/patroni"
+# ============================================
+# ДИРЕКТОРИИ ИЗ ОБЩЕЙ КОНФИГУРАЦИИ
+# ============================================
+patroni_data_dir: "{{ directories.patroni_data_dir }}"
+patroni_log_dir: "{{ directories.patroni_log_dir }}"
 
-# Сетевые порты
-postgresql_port: 5432
+# ============================================
+# СЕТЕВЫЕ ПОРТЫ ИЗ ОБЩЕЙ КОНФИГУРАЦИИ
+# ============================================
+postgresql_port: "{{ network.postgresql_port }}"
 
-# Database credentials (ВАЖНО: замените на безопасные пароли в production!)
-postgres_password: "SecurePostgresPass123!"
-replicator_password: "SecureReplicatorPass123!"
-admin_password: "SecureAdminPass123!"
+# ============================================
+# DATABASE CREDENTIALS ИЗ VAULT
+# ============================================
+# ВАЖНО: Эти переменные хранятся в зашифрованном vault файле
+postgres_password: "{{ vault_postgres_password }}"
+replicator_password: "{{ vault_replicator_password }}"
+admin_password: "{{ vault_admin_password }}"
+
+# ============================================
+# ДОПОЛНИТЕЛЬНЫЕ НАСТРОЙКИ POSTGRESQL
+# ============================================
+# Имена пользователей из общей конфигурации
+postgres_username: "{{ database.postgres_username }}"
+replicator_username: "{{ database.replicator_username }}"
+admin_username: "{{ database.admin_username }}"
+
+# Настройки кластера из общей конфигурации
+cluster_name: "{{ cluster.name }}"
+cluster_token: "{{ cluster.token }}"

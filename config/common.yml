@@ -1,0 +1,96 @@
+# ============================================
+# ОБЩАЯ КОНФИГУРАЦИЯ ПРОЕКТА
+# ============================================
+# Этот файл содержит централизованные настройки для всех компонентов
+# ВАЖНО: пароли здесь хранятся в виде плейсхолдеров
+# Реальные пароли должны храниться в зашифрованном виде
+
+# ============================================
+# ПРИЛОЖЕНИЕ
+# ============================================
+application:
+  name: "mfti-backend"
+  namespace: "sre-cource-student-14"
+  replicas: 2
+  repository: "ghcr.io/ldest/mfti-course/api"
+  
+  ingress:
+    enabled: true
+    class_name: "nginx-ingress"
+    host: "sre.timk.fans"
+  
+  env:
+    - name: ASPNETCORE_ENVIRONMENT
+      value: "Development"
+
+# ============================================
+# ВЕРСИИ
+# ============================================
+versions:
+  api: "latest"
+  postgresql: "15"
+  patroni: "3.0.4"
+
+# ============================================
+# СЕТЬ
+# ============================================
+network:
+  api_port: 80
+  postgresql_port: 5432
+
+# ============================================
+# DATABASE CONFIGURATION
+# ============================================
+database:
+  name: "postgres"
+  connection:
+    host: "192.168.1.88"
+    master_port: 5000
+    replica_port: 5000
+  
+  # Имена пользователей (без паролей)
+  app_username: "postgres"
+  postgres_username: "postgres"
+  replicator_username: "replicator"
+  admin_username: "admin"
+  
+  # Плейсхолдеры для паролей - будут заменены из vault/secrets
+  app_password: "{{ vault_postgres_password }}"
+  postgres_password: "{{ vault_postgres_password }}"
+  replicator_password: "{{ vault_replicator_password }}"
+  admin_password: "{{ vault_admin_password }}"
+
+# ============================================
+# KUBERNETES
+# ============================================
+kubernetes:
+  service:
+    type: "ClusterIP"
+
+# ============================================
+# РЕСУРСЫ
+# ============================================
+resources:
+  api:
+    limits:
+      cpu: "100m"
+      memory: "128Mi"
+    requests:
+      cpu: "100m"
+      memory: "128Mi"
+
+# ============================================
+# ДИРЕКТОРИИ
+# ============================================
+directories:
+  base_data_dir: "/var/lib"
+  base_log_dir: "/var/log"
+  patroni_data_dir: "{{ base_data_dir }}/postgresql/{{ versions.postgresql }}/main"
+  patroni_log_dir: "{{ base_log_dir }}/patroni"
+
+# ============================================
+# КЛАСТЕР
+# ============================================
+cluster:
+  name: "postgresql-cluster"
+  token: "postgresql-ha-cluster-token"

@@ -1,13 +1,21 @@
 # HAProxy переменные
+# Используют общую конфигурацию из config/common.yml
 
-# HAProxy сервер
-haproxy_host: "192.168.1.88"
+# ============================================
+# НАСТРОЙКИ ИЗ ОБЩЕЙ КОНФИГУРАЦИИ
+# ============================================
+haproxy_host: "{{ database.connection.host }}"
 haproxy_port: 34022
 
-# Основные порты HAProxy
+# ============================================
+# ОСНОВНЫЕ ПОРТЫ
+# ============================================
 haproxy_stats_port: 8404
-haproxy_pg_port: 5000
+haproxy_pg_port: "{{ database.connection.master_port }}"
 
-# Настройки статистики
+# ============================================
+# НАСТРОЙКИ СТАТИСТИКИ
+# ============================================
 haproxy_stats_uri: "/stats"
-haproxy_stats_password: "admin123"
+# ВАЖНО: Пароль перенесен в vault для безопасности
+haproxy_stats_password: "{{ vault_haproxy_stats_password }}"

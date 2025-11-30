@@ -1,6 +1,6 @@
 # Helm values generated from common configuration
-# Generated on: $(date)
-# Source: config/common.yml
+# Generated on: воскресенье, 30 ноября 2025 г. 15:34:29 (MSK)
+# Source: ./config/common.yml
 # Namespace: sre-cource-student-14
 
 # ============================================
@@ -11,22 +11,26 @@ replicaCount: 2
 image:
   repository: ghcr.io/ldest/mfti-course/api
   pullPolicy: IfNotPresent
-  tag: "latest"
+  tag: latest
 
-# ============================================
-# SERVICE SETTINGS
-# ============================================
 service:
   type: ClusterIP
   port: 80
 
-# ============================================
-# INGRESS SETTINGS
-# ============================================
 ingress:
   enabled: true
-  className: "nginx-ingress"
-  host: "sre.timk.fans"
+  className: nginx-ingress
+  host: sre.timk.fans
+
+# ============================================
+# DATABASE CONFIGURATION
+# ============================================
+database:
+  host: 192.168.1.88
+  masterPort: 5000
+  replicaPort: 5000
+  name: postgres
+  username: postgres
 
 # ============================================
 # ENVIRONMENT VARIABLES
@@ -35,7 +39,27 @@ env:
   - name: ASPNETCORE_ENVIRONMENT
     value: "Development"
   - name: ConnectionStrings__PgConnection
-    value: "Host=192.168.1.88;Port=5000;Database=postgres;Username=postgres;Password=SecurePostgresPass123!;Connection Idle Lifetime=10;Connection Pruning Interval=10;Keepalive=10;Command Timeout=30;Timeout=15;Internal Command Timeout=60"
+    valueFrom:
+      secretKeyRef:
+        name: mfti-backend-secrets
+        key: database-connection-string
+
+# ============================================
+# SECRETS CONFIGURATION
+# ============================================
+# Примечание: пароли будут храниться в Kubernetes Secrets
+# и передаваться в приложение через secretKeyRef
+secrets:
+  enabled: true
+  secretName: "mfti-backend-secrets"
+  data:
+    # Connection string будет сгенерирована из переменных окружения
+    databaseHost: 192.168.1.88
+    databasePort: 5000
+    databaseName: postgres
+    databaseUsername: postgres
+    databasePassword: "PLACEHOLDER_PASSWORD"
+    databaseConnectionString: "PLACEHOLDER_CONNECTION_STRING"
 
 # ============================================
 # RESOURCES
@@ -47,18 +71,3 @@ resources:
   requests:
     cpu: 100m
     memory: 128Mi
-
-# ============================================
-# NODE SELECTOR (ограниченные права)
-# ============================================
-nodeSelector: {}
-
-# ============================================
-# TOLERATIONS (ограниченные права)
-# ============================================
-tolerations: []
-
-# ============================================
-# AFFINITY (ограниченные права)
-# ============================================
-affinity: {}
