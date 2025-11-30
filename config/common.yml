@@ -44,7 +44,7 @@ network:
 database:
   name: "postgres"
   connection:
-    host: "192.168.1.88"
+    host: "192.168.1.88" # HAPROXY
     master_port: 5000
     replica_port: 5000
   

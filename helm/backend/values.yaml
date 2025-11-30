@@ -1,5 +1,5 @@
 # Helm values generated from common configuration
-# Generated on: воскресенье, 30 ноября 2025 г. 15:34:29 (MSK)
+# Generated on: воскресенье, 30 ноября 2025 г. 16:45:20 (MSK)
 # Source: ./config/common.yml
 # Namespace: sre-cource-student-14
 
@@ -43,23 +43,6 @@ env:
       secretKeyRef:
         name: mfti-backend-secrets
         key: database-connection-string
-
-# ============================================
-# SECRETS CONFIGURATION
-# ============================================
-# Примечание: пароли будут храниться в Kubernetes Secrets
-# и передаваться в приложение через secretKeyRef
-secrets:
-  enabled: true
-  secretName: "mfti-backend-secrets"
-  data:
-    # Connection string будет сгенерирована из переменных окружения
-    databaseHost: 192.168.1.88
-    databasePort: 5000
-    databaseName: postgres
-    databaseUsername: postgres
-    databasePassword: "PLACEHOLDER_PASSWORD"
-    databaseConnectionString: "PLACEHOLDER_CONNECTION_STRING"
 
 # ============================================
 # RESOURCES
