@@ -4,7 +4,7 @@ set -e
 echo "🚀 Deploying Application to Kubernetes (Simple Version)"
 
 # Deploy API application using Helm
-helm upgrade --install autobase-api ./helm/autobase-api \
+helm upgrade --install backend ./helm/backend \
     --namespace sre-cource-student-14
 
 echo "✅ Application deployed successfully!"

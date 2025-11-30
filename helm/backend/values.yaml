@@ -29,16 +29,6 @@ ingress:
   host: "sre.timk.fans"
 
 # ============================================
-# DATABASE CONFIGURATION
-# ============================================
-database:
-  host: 192.168.1.88
-  masterPort: 5000
-  replicaPort: 5001
-  name: "autobase"
-  username: "autobase_user"
-
-# ============================================
 # ENVIRONMENT VARIABLES
 # ============================================
 env:
@@ -72,11 +62,3 @@ tolerations: []
 # AFFINITY (ограниченные права)
 # ============================================
 affinity: {}
-
-# ============================================
-# HEALTH CHECKS
-# ============================================
-livenessProbe:
-  enabled: false
-readinessProbe:
-  enabled: false

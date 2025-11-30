@@ -10,7 +10,7 @@ NC='\033[0m' # No Color
 
 # Configuration
 COMMON_CONFIG_FILE="./config/common.yml"
-HELM_VALUES_FILE="./helm/autobase-api/values.yaml"
+HELM_VALUES_FILE="./helm/backend/values.yaml"
 
 echo -e "${GREEN}🔄 Generating Helm values from common configuration${NC}"
 

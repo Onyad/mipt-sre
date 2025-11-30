@@ -2,7 +2,7 @@
 apiVersion: networking.k8s.io/v1
 kind: Ingress
 metadata:
-  name: {{ include "autobase-api.fullname" . }}
+  name: {{ include "backend.fullname" . }}
   namespace: {{ .Release.Namespace }}
   annotations:
     nginx.ingress.kubernetes.io/rewrite-target: /
@@ -17,7 +17,7 @@ spec:
             pathType: Prefix
             backend:
               service:
-                name: {{ include "autobase-api.fullname" . }}
+                name: {{ include "backend.fullname" . }}
                 port:
                   number: {{ .Values.service.port }}
 {{- end }}

@@ -1,6 +1,6 @@
 apiVersion: v2
-name: autobase-api
-description: A Helm chart for Autobase API deployment with PostgreSQL HA cluster
+name: backend
+description: A Helm chart for Backend API deployment with PostgreSQL HA cluster
 type: application
 version: 0.1.0
 appVersion: "latest"
