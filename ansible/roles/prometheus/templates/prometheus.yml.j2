@@ -57,14 +57,16 @@ scrape_configs:
       module: [http_2xx]
     static_configs:
       - targets:
-        - 'http://{{ application.ingress.host }}/swagger/index.html'
+        - 'http://192.168.1.100:80/Cities'
     relabel_configs:
       - source_labels: [__address__]
         target_label: __param_target
       - source_labels: [__param_target]
         target_label: instance
       - target_label: __address__
-        replacement: blackbox-exporter.{{ kubernetes_namespace }}:9115
+        replacement: localhost:9115
+      - target_label: __param_hostname
+        replacement: 'sre.timk.fans'
 
   # ETCD экспортеры (если будут установлены в будущем)
   - job_name: 'etcd'
