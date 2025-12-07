@@ -1,0 +1,21 @@
+[Unit]
+Description=Blackbox Exporter
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=simple
+User={{ blackbox_exporter_user }}
+Group={{ blackbox_exporter_group }}
+
+ExecStart={{ blackbox_exporter_binary_dir }}/blackbox_exporter \
+  --config.file={{ blackbox_exporter_config_dir }}/blackbox.yml \
+  --web.listen-address=:{{ blackbox_exporter_port }}
+
+Restart=always
+RestartSec=5
+StartLimitInterval=0
+LimitNOFILE=65536
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,101 @@
+---
+- name: Ensure Prometheus group exists
+  group:
+    name: "{{ haproxy_exporter_group }}"
+    system: yes
+    state: present
+  become: yes
+
+- name: Ensure Prometheus user exists
+  user:
+    name: "{{ haproxy_exporter_user }}"
+    group: "{{ haproxy_exporter_group }}"
+    system: yes
+    shell: /bin/false
+    create_home: no
+    state: present
+  become: yes
+
+- name: Create HAProxy exporter binary directory
+  file:
+    path: "{{ haproxy_exporter_binary_dir }}"
+    state: directory
+    owner: "{{ haproxy_exporter_user }}"
+    group: "{{ haproxy_exporter_group }}"
+    mode: '0755'
+    recurse: yes
+  become: yes
+
+- name: Create HAProxy exporter log directory
+  file:
+    path: "{{ haproxy_exporter_log_dir }}"
+    state: directory
+    owner: "{{ haproxy_exporter_user }}"
+    group: "{{ haproxy_exporter_group }}"
+    mode: '0755'
+    recurse: yes
+  become: yes
+
+- name: Download HAProxy exporter
+  get_url:
+    url: "https://github.com/prometheus/haproxy_exporter/releases/download/v{{ haproxy_exporter_version }}/haproxy_exporter-{{ haproxy_exporter_version }}.linux-amd64.tar.gz"
+    dest: "/tmp/haproxy_exporter-{{ haproxy_exporter_version }}.linux-amd64.tar.gz"
+    mode: '0644'
+  become: yes
+
+- name: Extract HAProxy exporter
+  unarchive:
+    src: "/tmp/haproxy_exporter-{{ haproxy_exporter_version }}.linux-amd64.tar.gz"
+    dest: "/tmp"
+    remote_src: yes
+  become: yes
+
+- name: Copy HAProxy exporter binary
+  copy:
+    src: "/tmp/haproxy_exporter-{{ haproxy_exporter_version }}.linux-amd64/haproxy_exporter"
+    dest: "{{ haproxy_exporter_binary_dir }}/haproxy_exporter"
+    mode: '0755'
+    owner: "{{ haproxy_exporter_user }}"
+    group: "{{ haproxy_exporter_group }}"
+    remote_src: yes
+  become: yes
+
+- name: Create HAProxy exporter systemd service
+  template:
+    src: haproxy-exporter.service.j2
+    dest: /etc/systemd/system/haproxy-exporter.service
+    mode: '0644'
+  notify:
+    - reload systemd
+    - restart haproxy-exporter
+  become: yes
+
+- name: Manage HAProxy exporter service
+  include_role:
+    name: service_manager
+  vars:
+    service_name: haproxy-exporter
+    service_state: started
+    service_enabled: yes
+    service_retries: 10
+    service_check_delay: 5
+    log_lines: 100
+
+- name: Verify HAProxy exporter endpoint
+  uri:
+    url: "http://127.0.0.1:{{ haproxy_exporter_port }}/metrics"
+    method: GET
+    status_code: 200
+  register: haproxy_exporter_health
+  retries: 5
+  delay: 5
+  until: haproxy_exporter_health.status == 200
+
+- name: Cleanup temporary files
+  file:
+    path: "{{ item }}"
+    state: absent
+  loop:
+    - "/tmp/haproxy_exporter-{{ haproxy_exporter_version }}.linux-amd64.tar.gz"
+    - "/tmp/haproxy_exporter-{{ haproxy_exporter_version }}.linux-amd64"
+  become: yes

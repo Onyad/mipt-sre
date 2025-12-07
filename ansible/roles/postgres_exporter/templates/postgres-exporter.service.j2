@@ -1,0 +1,38 @@
+[Unit]
+Description=PostgreSQL Exporter
+Documentation=https://github.com/prometheus-community/postgres_exporter
+Wants=network-online.target
+After=network-online.target postgresql.service
+
+[Service]
+Type=simple
+User={{ postgres_exporter_user }}
+Group={{ postgres_exporter_group }}
+
+EnvironmentFile={{ postgres_exporter_binary_dir }}/postgres-exporter.env
+
+ExecStart={{ postgres_exporter_binary_dir }}/postgres_exporter \
+  --web.listen-address={{ postgres_exporter_web_listen_address }} \
+  --web.telemetry-path=/metrics
+
+SyslogIdentifier=postgres-exporter
+Restart=always
+RestartSec=1
+StartLimitInterval=0
+
+# Безопасность
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths={{ postgres_exporter_log_dir }}
+PrivateTmp=true
+ProtectKernelTunables=true
+ProtectControlGroups=true
+RestrictRealtime=true
+
+# Ограничения ресурсов
+LimitNOFILE=65536
+LimitNPROC=32768
+
+[Install]
+WantedBy=multi-user.target

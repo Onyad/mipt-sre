@@ -1,0 +1,42 @@
+[Unit]
+Description=Node Exporter
+Documentation=https://github.com/prometheus/node_exporter
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=simple
+User={{ node_exporter_user }}
+Group={{ node_exporter_group }}
+
+ExecStart={{ node_exporter_binary_dir }}/node_exporter \
+  --web.listen-address={{ node_exporter_web_listen_address }} \
+  --collector.textfile.directory={{ node_exporter_textfile_dir }} \
+  {% for collector in node_exporter_enabled_collectors %}
+  --collector.{{ collector }} \
+  {% endfor %}
+  {% for collector in node_exporter_disabled_collectors %}
+  --no-collector.{{ collector }} \
+  {% endfor %}
+
+SyslogIdentifier=node-exporter
+Restart=always
+RestartSec=1
+StartLimitInterval=0
+
+# Безопасность
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths={{ node_exporter_textfile_dir }} {{ node_exporter_log_dir }}
+PrivateTmp=true
+ProtectKernelTunables=true
+ProtectControlGroups=true
+RestrictRealtime=true
+
+# Ограничения ресурсов
+LimitNOFILE=65536
+LimitNPROC=32768
+
+[Install]
+WantedBy=multi-user.target

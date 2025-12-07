@@ -1,0 +1,104 @@
+---
+- name: Create PostgreSQL Exporter system group
+  group:
+    name: "{{ postgres_exporter_group }}"
+    system: yes
+    state: present
+  become: yes
+
+- name: Create PostgreSQL Exporter system user
+  user:
+    name: "{{ postgres_exporter_user }}"
+    group: "{{ postgres_exporter_group }}"
+    system: yes
+    shell: /bin/false
+    create_home: no
+    state: present
+  become: yes
+
+- name: Create PostgreSQL Exporter directories
+  file:
+    path: "{{ item }}"
+    state: directory
+    owner: "{{ postgres_exporter_user }}"
+    group: "{{ postgres_exporter_group }}"
+    mode: '0755'
+  loop:
+    - "{{ postgres_exporter_binary_dir }}"
+    - "{{ postgres_exporter_log_dir }}"
+    - "{{ postgres_exporter_queries_dir }}"
+  become: yes
+
+- name: Download PostgreSQL Exporter archive
+  get_url:
+    url: "https://github.com/prometheus-community/postgres_exporter/releases/download/v{{ postgres_exporter_version }}/postgres_exporter-{{ postgres_exporter_version }}.linux-amd64.tar.gz"
+    dest: "/tmp/postgres_exporter-{{ postgres_exporter_version }}.linux-amd64.tar.gz"
+    mode: '0644'
+  become: yes
+
+- name: Extract PostgreSQL Exporter archive
+  unarchive:
+    src: "/tmp/postgres_exporter-{{ postgres_exporter_version }}.linux-amd64.tar.gz"
+    dest: "/tmp"
+    remote_src: yes
+  become: yes
+
+- name: Copy PostgreSQL Exporter binary
+  copy:
+    src: "/tmp/postgres_exporter-{{ postgres_exporter_version }}.linux-amd64/postgres_exporter"
+    dest: "{{ postgres_exporter_binary_dir }}/postgres_exporter"
+    mode: '0755'
+    owner: "{{ postgres_exporter_user }}"
+    group: "{{ postgres_exporter_group }}"
+    remote_src: yes
+  become: yes
+
+- name: Create PostgreSQL Exporter environment file
+  template:
+    src: postgres-exporter.env.j2
+    dest: "{{ postgres_exporter_binary_dir }}/postgres-exporter.env"
+    owner: "{{ postgres_exporter_user }}"
+    group: "{{ postgres_exporter_group }}"
+    mode: '0600'
+  notify: restart postgres-exporter
+  become: yes
+
+- name: Create PostgreSQL Exporter systemd service
+  template:
+    src: postgres-exporter.service.j2
+    dest: /etc/systemd/system/postgres-exporter.service
+    mode: '0644'
+  notify:
+    - reload systemd
+    - restart postgres-exporter
+  become: yes
+
+- name: Manage PostgreSQL Exporter service
+  include_role:
+    name: service_manager
+  vars:
+    service_name: postgres-exporter
+    service_state: started
+    service_enabled: yes
+    service_retries: 10
+    service_check_delay: 5
+    log_lines: 100
+
+- name: Verify PostgreSQL Exporter endpoint
+  uri:
+    url: "http://127.0.0.1:{{ postgres_exporter_port }}/metrics"
+    method: GET
+    status_code: 200
+  register: postgres_exporter_health
+  retries: 5
+  delay: 5
+  until: postgres_exporter_health.status == 200
+
+- name: Cleanup temporary files
+  file:
+    path: "{{ item }}"
+    state: absent
+  loop:
+    - "/tmp/postgres_exporter-{{ postgres_exporter_version }}.linux-amd64.tar.gz"
+    - "/tmp/postgres_exporter-{{ postgres_exporter_version }}.linux-amd64"
+  become: yes

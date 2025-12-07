@@ -1,0 +1,36 @@
+---
+# Переменные для PostgreSQL Exporter
+postgres_exporter_version: "0.18.1"
+postgres_exporter_user: "postgres_exporter"
+postgres_exporter_group: "postgres_exporter"
+postgres_exporter_binary_dir: "/opt/postgres_exporter/bin"
+
+# Порты
+postgres_exporter_web_listen_address: "0.0.0.0:{{ postgres_exporter_port }}"
+
+# Настройки подключения к PostgreSQL
+postgres_exporter_data_source_name: "postgresql://{{ database.app_username }}:{{ database.app_password }}@localhost:5432/{{ database.name }}?sslmode=disable"
+
+# Настройки сбора метрик
+postgres_exporter_discover_databases: true
+postgres_exporter_include_databases:
+  - "{{ database.name }}"
+postgres_exporter_exclude_databases: []
+postgres_exporter_constant_labels:
+  cluster: "{{ cluster.name }}"
+
+# Пути
+postgres_exporter_log_dir: "/var/log/postgres_exporter"
+postgres_exporter_queries_dir: "/etc/postgres_exporter/queries"
+
+# Дополнительные коллекторы
+postgres_exporter_enabled_collectors:
+  - "pg_stat_activity"
+  - "pg_stat_database"
+  - "pg_stat_user_tables"
+  - "pg_stat_user_indexes"
+  - "pg_statio_user_tables"
+  - "pg_statio_user_indexes"
+  - "pg_locks"
+  - "pg_stat_replication"
+  - "pg_stat_bgwriter"

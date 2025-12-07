@@ -1,0 +1,95 @@
+---
+- name: Создаем группу blackbox_exporter
+  ansible.builtin.group:
+    name: "{{ blackbox_exporter_group }}"
+    state: present
+    system: true
+
+- name: Создаем пользователя blackbox_exporter
+  ansible.builtin.user:
+    name: "{{ blackbox_exporter_user }}"
+    group: "{{ blackbox_exporter_group }}"
+    shell: /bin/false
+    system: true
+    create_home: false
+    home: "{{ blackbox_exporter_base_dir }}"
+
+- name: Создаем директории для Blackbox Exporter
+  ansible.builtin.file:
+    path: "{{ item }}"
+    state: directory
+    owner: "{{ blackbox_exporter_user }}"
+    group: "{{ blackbox_exporter_group }}"
+    mode: '0755'
+  loop:
+    - "{{ blackbox_exporter_base_dir }}"
+    - "{{ blackbox_exporter_binary_dir }}"
+    - "{{ blackbox_exporter_config_dir }}"
+
+- name: Проверяем, установлен ли уже blackbox-exporter
+  ansible.builtin.stat:
+    path: "{{ blackbox_exporter_binary_dir }}/blackbox_exporter"
+  register: blackbox_exporter_binary
+
+- name: Скачиваем Blackbox Exporter
+  ansible.builtin.get_url:
+    url: "{{ blackbox_exporter_download_url }}"
+    dest: "/tmp/blackbox_exporter-{{ blackbox_exporter_version }}.linux-amd64.tar.gz"
+    mode: '0644'
+  when: not blackbox_exporter_binary.stat.exists
+
+- name: Распаковываем Blackbox Exporter
+  ansible.builtin.unarchive:
+    src: "/tmp/blackbox_exporter-{{ blackbox_exporter_version }}.linux-amd64.tar.gz"
+    dest: "/tmp/"
+    remote_src: true
+    creates: "/tmp/blackbox_exporter-{{ blackbox_exporter_version }}.linux-amd64/blackbox_exporter"
+  when: not blackbox_exporter_binary.stat.exists
+
+- name: Копируем бинарный файл Blackbox Exporter
+  ansible.builtin.copy:
+    src: "/tmp/blackbox_exporter-{{ blackbox_exporter_version }}.linux-amd64/blackbox_exporter"
+    dest: "{{ blackbox_exporter_binary_dir }}/blackbox_exporter"
+    owner: "{{ blackbox_exporter_user }}"
+    group: "{{ blackbox_exporter_group }}"
+    mode: '0755'
+    remote_src: true
+  when: not blackbox_exporter_binary.stat.exists
+  notify: restart blackbox_exporter
+
+- name: Очищаем временные файлы
+  ansible.builtin.file:
+    path: "{{ item }}"
+    state: absent
+  loop:
+    - "/tmp/blackbox_exporter-{{ blackbox_exporter_version }}.linux-amd64.tar.gz"
+    - "/tmp/blackbox_exporter-{{ blackbox_exporter_version }}.linux-amd64"
+  when: not blackbox_exporter_binary.stat.exists
+
+- name: Создаем конфигурационный файл Blackbox Exporter
+  ansible.builtin.template:
+    src: blackbox.yml.j2
+    dest: "{{ blackbox_exporter_config_dir }}/blackbox.yml"
+    owner: "{{ blackbox_exporter_user }}"
+    group: "{{ blackbox_exporter_group }}"
+    mode: '0644'
+  notify: restart blackbox_exporter
+
+- name: Создаем systemd сервис для Blackbox Exporter
+  ansible.builtin.template:
+    src: blackbox-exporter.service.j2
+    dest: "/etc/systemd/system/blackbox-exporter.service"
+    owner: root
+    group: root
+    mode: '0644'
+  notify:
+    - reload systemd
+    - restart blackbox_exporter
+
+- name: Управляем сервисом Blackbox Exporter через service_manager
+  ansible.builtin.include_role:
+    name: service_manager
+  vars:
+    service_name: blackbox-exporter
+    service_state: started
+    service_enabled: true

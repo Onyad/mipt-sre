@@ -5,7 +5,11 @@
   gather_facts: yes
   vars_files:
     - ../../config/common.yml
-    - inventories/production/group_vars/vault.yml
+    - ../inventories/production/group_vars/prometheus/vault.yml
     - inventories/production/group_vars/haproxy.yml
   roles:
+    - blackbox_exporter
     - haproxy
+    - node_exporter
+    - prometheus
+    - haproxy_exporter

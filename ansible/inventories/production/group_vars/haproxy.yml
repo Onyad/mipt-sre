@@ -17,3 +17,12 @@ haproxy_pg_port: "{{ database.connection.master_port }}"
 # НАСТРОЙКИ СТАТИСТИКИ
 # ============================================
 haproxy_stats_uri: "/stats"
+
+# ============================================
+# НАСТРОЙКИ PROMETHEUS
+# ============================================
+prometheus_enabled: true
+prometheus_port: 9090
+prometheus_web_external_url: "http://{{ haproxy_internal_ip }}:9090"
+haproxy_stats_user: ""
+haproxy_stats_password: ""

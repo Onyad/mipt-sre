@@ -1,0 +1,36 @@
+---
+# Переменные для Prometheus
+prometheus_version: "2.45.0"
+prometheus_user: "prometheus"
+prometheus_group: "prometheus"
+prometheus_base_dir: "/opt/prometheus"
+prometheus_config_dir: "/etc/prometheus"
+prometheus_data_dir: "/var/lib/prometheus"
+prometheus_log_dir: "/var/log/prometheus"
+prometheus_binary_dir: "{{ prometheus_base_dir }}/bin"
+
+# Порты
+prometheus_port: 9090
+prometheus_web_external_url: "http://localhost:{{ prometheus_port }}"
+
+# Настройки хранения данных
+prometheus_retention_time: "15d"
+prometheus_storage_tsdb_path: "{{ prometheus_data_dir }}"
+
+
+# Глобальные настройки сбора метрик
+prometheus_scrape_interval: "15s"
+prometheus_evaluation_interval: "15s"
+
+# Настройки правил
+prometheus_rules_dir: "{{ prometheus_config_dir }}/rules"
+
+# Kubernetes настройки
+kubernetes_namespace: "default"
+
+# Alertmanager настройки
+alertmanager_version: "0.25.0"
+alertmanager_port: 9093
+alertmanager_config_dir: "{{ prometheus_config_dir }}"
+alertmanager_data_dir: "{{ prometheus_base_dir }}/alertmanager"
+alertmanager_binary_dir: "{{ prometheus_binary_dir }}"

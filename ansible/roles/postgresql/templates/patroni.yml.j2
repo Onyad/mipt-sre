@@ -56,8 +56,8 @@ bootstrap:
 
 # Основная конфигурация PostgreSQL
 postgresql:
-  listen: {{ patroni_internal_ip }}:5432
-  connect_address: {{ patroni_internal_ip }}:5432
+  listen: 0.0.0.0:5432
+  connect_address: 0.0.0.0:5432
   data_dir: {{ patroni_data_dir }}
   bin_dir: /usr/lib/postgresql/{{ postgresql_version }}/bin
   pgpass: /tmp/pgpass
