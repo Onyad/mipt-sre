@@ -1,0 +1,36 @@
+[Unit]
+Description=HAProxy Exporter
+Documentation=https://github.com/prometheus/haproxy_exporter
+Wants=network-online.target
+After=network-online.target haproxy.service
+
+[Service]
+Type=simple
+User={{ haproxy_exporter_user }}
+Group={{ haproxy_exporter_group }}
+
+ExecStart={{ haproxy_exporter_binary_dir }}/haproxy_exporter \
+  --web.listen-address={{ haproxy_exporter_web_listen_address }} \
+  --haproxy.scrape-uri={{ haproxy_exporter_scrape_uri }} \
+  --haproxy.timeout={{ haproxy_exporter_timeout }}
+
+SyslogIdentifier=haproxy-exporter
+Restart=always
+RestartSec=1
+StartLimitInterval=0
+
+# Безопасность
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+ProtectKernelTunables=true
+ProtectControlGroups=true
+RestrictRealtime=true
+
+# Ограничения ресурсов
+LimitNOFILE=65536
+LimitNPROC=32768
+
+[Install]
+WantedBy=multi-user.target

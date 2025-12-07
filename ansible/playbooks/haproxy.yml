@@ -9,3 +9,5 @@
     - inventories/production/group_vars/haproxy.yml
   roles:
     - haproxy
+    - prometheus
+    - haproxy_exporter

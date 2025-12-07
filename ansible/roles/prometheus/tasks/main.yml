@@ -1,0 +1,122 @@
+---
+- name: Create Prometheus system group
+  group:
+    name: "{{ prometheus_group }}"
+    system: yes
+    state: present
+  become: yes
+
+- name: Create Prometheus system user
+  user:
+    name: "{{ prometheus_user }}"
+    group: "{{ prometheus_group }}"
+    system: yes
+    shell: /bin/false
+    create_home: no
+    state: present
+  become: yes
+
+- name: Create Prometheus directories
+  file:
+    path: "{{ item }}"
+    state: directory
+    owner: "{{ prometheus_user }}"
+    group: "{{ prometheus_group }}"
+    mode: '0755'
+  loop:
+    - "{{ prometheus_base_dir }}"
+    - "{{ prometheus_binary_dir }}"
+    - "{{ prometheus_config_dir }}"
+    - "{{ prometheus_data_dir }}"
+    - "{{ prometheus_log_dir }}"
+    - "{{ prometheus_rules_dir }}"
+  become: yes
+
+- name: Download Prometheus archive
+  get_url:
+    url: "https://github.com/prometheus/prometheus/releases/download/v{{ prometheus_version }}/prometheus-{{ prometheus_version }}.linux-amd64.tar.gz"
+    dest: "/tmp/prometheus-{{ prometheus_version }}.linux-amd64.tar.gz"
+    mode: '0644'
+  become: yes
+
+- name: Extract Prometheus archive
+  unarchive:
+    src: "/tmp/prometheus-{{ prometheus_version }}.linux-amd64.tar.gz"
+    dest: "/tmp"
+    remote_src: yes
+  become: yes
+
+- name: Copy Prometheus binaries
+  copy:
+    src: "/tmp/prometheus-{{ prometheus_version }}.linux-amd64/{{ item }}"
+    dest: "{{ prometheus_binary_dir }}/{{ item }}"
+    mode: '0755'
+    owner: "{{ prometheus_user }}"
+    group: "{{ prometheus_group }}"
+    remote_src: yes
+  loop:
+    - prometheus
+    - promtool
+  become: yes
+
+- name: Create Prometheus configuration
+  template:
+    src: prometheus.yml.j2
+    dest: "{{ prometheus_config_dir }}/prometheus.yml"
+    owner: "{{ prometheus_user }}"
+    group: "{{ prometheus_group }}"
+    mode: '0644'
+    validate: "{{ prometheus_binary_dir }}/promtool check config %s"
+  notify: restart prometheus
+  become: yes
+
+- name: Create Prometheus systemd service
+  template:
+    src: prometheus.service.j2
+    dest: /etc/systemd/system/prometheus.service
+    mode: '0644'
+  notify:
+    - reload systemd
+    - restart prometheus
+  become: yes
+
+- name: Manage Prometheus service
+  include_role:
+    name: service_manager
+  vars:
+    service_name: prometheus
+    service_state: started
+    service_enabled: yes
+    service_retries: 10
+    service_check_delay: 5
+    log_lines: 100
+
+- name: Manage Prometheus service
+  include_role:
+    name: service_manager
+  vars:
+    service_name: prometheus
+    service_state: started
+    service_enabled: yes
+    service_retries: 10
+    service_check_delay: 5
+    log_lines: 100
+
+- name: Verify Prometheus endpoint
+  uri:
+    url: "http://127.0.0.1:{{ prometheus_port }}/-/healthy"
+    method: GET
+    status_code: 200
+  register: prometheus_health
+  retries: 5
+  delay: 5
+  until: prometheus_health.status == 200
+
+- name: Cleanup temporary files
+  file:
+    path: "{{ item }}"
+    state: absent
+  loop:
+    - "/tmp/prometheus-{{ prometheus_version }}.linux-amd64.tar.gz"
+    - "/tmp/prometheus-{{ prometheus_version }}.linux-amd64"
+  become: yes

@@ -1,0 +1,45 @@
+global:
+  scrape_interval: {{ prometheus_scrape_interval }}
+  evaluation_interval: {{ prometheus_evaluation_interval }}
+
+rule_files:
+  - "{{ prometheus_rules_dir }}/*.yml"
+
+scrape_configs:
+  # Prometheus сам себя мониторит
+  - job_name: 'prometheus'
+    static_configs:
+      - targets: ['localhost:{{ prometheus_port }}']
+
+  # HAProxy экспортер
+  - job_name: 'haproxy'
+    static_configs:
+      - targets: ['localhost:{{ haproxy_exporter_port }}']
+    scrape_interval: 10s
+    metrics_path: /metrics
+
+  # Node Exporter (если будет установлен в будущем)
+  - job_name: 'node'
+    static_configs:
+      - targets: ['localhost:9100']
+    scrape_interval: 15s
+
+  # PostgreSQL экспортеры (если будут установлены в будущем)
+  - job_name: 'postgres'
+    static_configs:
+      - targets: 
+{% for host in groups['postgres'] %}
+        - '{{ hostvars[host]['patroni_internal_ip'] }}:9187'
+{% endfor %}
+    scrape_interval: 15s
+
+  # ETCD экспортеры (если будут установлены в будущем)
+  - job_name: 'etcd'
+    static_configs:
+      - targets:
+{% for host in groups['etcd'] %}
+        - '{{ hostvars[host]['etcd_internal_ip'] }}:2379'
+{% endfor %}
+    scrape_interval: 15s
+    metrics_path: /metrics
+    scheme: http

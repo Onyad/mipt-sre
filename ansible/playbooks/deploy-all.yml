@@ -1,9 +1,9 @@
 ---
-- name: Deploy ETCD Cluster
-  import_playbook: etcd.yml
+# - name: Deploy ETCD Cluster
+#   import_playbook: etcd.yml
 
-- name: Deploy PostgreSQL with Patroni
-  import_playbook: postgresql.yml
+# - name: Deploy PostgreSQL with Patroni
+#   import_playbook: postgresql.yml
 
-- name: Deploy HAProxy Load Balancer
+- name: Deploy HAProxy Load Balancer with Prometheus
   import_playbook: haproxy.yml
