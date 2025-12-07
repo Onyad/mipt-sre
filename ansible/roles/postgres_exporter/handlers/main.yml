@@ -1,0 +1,12 @@
+---
+- name: reload systemd
+  systemd:
+    daemon_reload: yes
+  become: yes
+
+- name: restart postgres-exporter
+  systemd:
+    name: postgres-exporter
+    state: restarted
+    enabled: yes
+  become: yes

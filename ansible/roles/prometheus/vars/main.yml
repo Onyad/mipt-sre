@@ -24,3 +24,6 @@ prometheus_evaluation_interval: "15s"
 
 # Настройки правил
 prometheus_rules_dir: "{{ prometheus_config_dir }}/rules"
+
+# Kubernetes настройки
+kubernetes_namespace: "default"

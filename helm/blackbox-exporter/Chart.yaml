@@ -1,0 +1,16 @@
+apiVersion: v2
+name: blackbox-exporter
+description: A Helm chart for Blackbox Exporter deployment in Kubernetes
+type: application
+version: 0.1.0
+appVersion: "v0.24.0"
+
+mainters:
+  - name: Student14
+    email: student14@example.com
+
+dependencies: []
+
+annotations:
+  category: Monitoring
+  licenses: Apache-2.0

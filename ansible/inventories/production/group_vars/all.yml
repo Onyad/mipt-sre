@@ -9,3 +9,11 @@ ansible_python_interpreter: "/usr/bin/python3"
 
 base_data_dir: "/var/lib"
 base_log_dir: "/var/log"
+
+# ============================================
+# НАСТРОЙКИ ЭКСПОРТЕРОВ
+# ============================================
+
+postgres_exporter_port: 9187
+haproxy_exporter_port: 9101
+node_exporter_port: 9100

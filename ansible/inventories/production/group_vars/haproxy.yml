@@ -26,9 +26,3 @@ prometheus_port: 9090
 prometheus_web_external_url: "http://{{ haproxy_internal_ip }}:9090"
 haproxy_stats_user: ""
 haproxy_stats_password: ""
-
-# ============================================
-# НАСТРОЙКИ ЭКСПОРТЕРОВ
-# ============================================
-haproxy_exporter_port: 9101
-node_exporter_port: 9100

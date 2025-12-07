@@ -8,4 +8,6 @@
     - vault.yml
     - postgres.yml
   roles:
+    - node_exporter
     - postgresql
+    - postgres_exporter

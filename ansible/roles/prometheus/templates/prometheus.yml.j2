@@ -18,20 +18,53 @@ scrape_configs:
     scrape_interval: 10s
     metrics_path: /metrics
 
-  # Node Exporter (если будет установлен в будущем)
+  # Node Exporter - системные метрики со всех машин
   - job_name: 'node'
     static_configs:
-      - targets: ['localhost:9100']
-    scrape_interval: 15s
-
-  # PostgreSQL экспортеры (если будут установлены в будущем)
-  - job_name: 'postgres'
-    static_configs:
-      - targets: 
+      - targets:
+        - 'localhost:{{ node_exporter_port }}'
 {% for host in groups['postgres'] %}
-        - '{{ hostvars[host]['patroni_internal_ip'] }}:9187'
+        - '{{ hostvars[host]['patroni_internal_ip'] }}:{{ node_exporter_port }}'
+{% endfor %}
+{% for host in groups['etcd'] %}
+        - '{{ hostvars[host]['etcd_internal_ip'] }}:{{ node_exporter_port }}'
 {% endfor %}
     scrape_interval: 15s
+
+  # PostgreSQL экспортеры
+  - job_name: 'postgres'
+    static_configs:
+      - targets:
+{% for host in groups['postgres'] %}
+        - '{{ hostvars[host]['patroni_internal_ip'] }}:{{ postgres_exporter_port }}'
+{% endfor %}
+    scrape_interval: 15s
+
+  # Patroni экспортеры
+  - job_name: 'patroni'
+    static_configs:
+      - targets:
+{% for host in groups['postgres'] %}
+        - '{{ hostvars[host]['patroni_internal_ip'] }}:8008'
+{% endfor %}
+    metrics_path: /metrics
+    scrape_interval: 15s
+
+  # Blackbox Exporter - мониторинг приложения (Kubernetes)
+  - job_name: 'blackbox-http'
+    metrics_path: /probe
+    params:
+      module: [http_2xx]
+    static_configs:
+      - targets:
+        - 'http://{{ application.ingress.host }}/swagger/index.html'
+    relabel_configs:
+      - source_labels: [__address__]
+        target_label: __param_target
+      - source_labels: [__param_target]
+        target_label: instance
+      - target_label: __address__
+        replacement: blackbox-exporter.{{ kubernetes_namespace }}:9115
 
   # ETCD экспортеры (если будут установлены в будущем)
   - job_name: 'etcd'

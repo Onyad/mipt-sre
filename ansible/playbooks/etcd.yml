@@ -8,4 +8,5 @@
     - inventories/production/group_vars/vault.yml
     - inventories/production/group_vars/etcd.yml
   roles:
+    - node_exporter
     - etcd
