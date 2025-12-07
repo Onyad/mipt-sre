@@ -5,6 +5,12 @@ global:
 rule_files:
   - "{{ prometheus_rules_dir }}/*.yml"
 
+alerting:
+  alertmanagers:
+    - static_configs:
+        - targets:
+          - 'localhost:{{ alertmanager_port }}'
+
 scrape_configs:
   # Prometheus сам себя мониторит
   - job_name: 'prometheus'

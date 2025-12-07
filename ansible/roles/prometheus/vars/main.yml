@@ -27,3 +27,10 @@ prometheus_rules_dir: "{{ prometheus_config_dir }}/rules"
 
 # Kubernetes настройки
 kubernetes_namespace: "default"
+
+# Alertmanager настройки
+alertmanager_version: "0.25.0"
+alertmanager_port: 9093
+alertmanager_config_dir: "{{ prometheus_config_dir }}"
+alertmanager_data_dir: "{{ prometheus_base_dir }}/alertmanager"
+alertmanager_binary_dir: "{{ prometheus_binary_dir }}"

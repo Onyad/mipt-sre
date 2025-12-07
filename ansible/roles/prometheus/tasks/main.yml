@@ -30,6 +30,7 @@
     - "{{ prometheus_data_dir }}"
     - "{{ prometheus_log_dir }}"
     - "{{ prometheus_rules_dir }}"
+    - "{{ alertmanager_data_dir }}"
   become: yes
 
 - name: Download Prometheus archive
@@ -59,6 +60,33 @@
     - promtool
   become: yes
 
+- name: Download Alertmanager archive
+  get_url:
+    url: "https://github.com/prometheus/alertmanager/releases/download/v{{ alertmanager_version }}/alertmanager-{{ alertmanager_version }}.linux-amd64.tar.gz"
+    dest: "/tmp/alertmanager-{{ alertmanager_version }}.linux-amd64.tar.gz"
+    mode: '0644'
+  become: yes
+
+- name: Extract Alertmanager archive
+  unarchive:
+    src: "/tmp/alertmanager-{{ alertmanager_version }}.linux-amd64.tar.gz"
+    dest: "/tmp"
+    remote_src: yes
+  become: yes
+
+- name: Copy Alertmanager binaries
+  copy:
+    src: "/tmp/alertmanager-{{ alertmanager_version }}.linux-amd64/{{ item }}"
+    dest: "{{ alertmanager_binary_dir }}/{{ item }}"
+    mode: '0755'
+    owner: "{{ prometheus_user }}"
+    group: "{{ prometheus_group }}"
+    remote_src: yes
+  loop:
+    - alertmanager
+    - amtool
+  become: yes
+
 - name: Create Prometheus configuration
   template:
     src: prometheus.yml.j2
@@ -68,6 +96,26 @@
     mode: '0644'
     validate: "{{ prometheus_binary_dir }}/promtool check config %s"
   notify: restart prometheus
+  become: yes
+
+- name: Create Alertmanager configuration
+  template:
+    src: alertmanager.yml.j2
+    dest: "{{ alertmanager_config_dir }}/alertmanager.yml"
+    owner: "{{ prometheus_user }}"
+    group: "{{ prometheus_group }}"
+    mode: '0644'
+  notify: restart alertmanager
+  become: yes
+
+- name: Create Alertmanager systemd service
+  template:
+    src: alertmanager.service.j2
+    dest: /etc/systemd/system/alertmanager.service
+    mode: '0644'
+  notify:
+    - reload systemd
+    - restart alertmanager
   become: yes
 
 - name: Create Prometheus systemd service
@@ -112,6 +160,27 @@
   delay: 5
   until: prometheus_health.status == 200
 
+- name: Manage Alertmanager service
+  include_role:
+    name: service_manager
+  vars:
+    service_name: alertmanager
+    service_state: started
+    service_enabled: yes
+    service_retries: 10
+    service_check_delay: 5
+    log_lines: 100
+
+- name: Verify Alertmanager endpoint
+  uri:
+    url: "http://127.0.0.1:{{ alertmanager_port }}/-/healthy"
+    method: GET
+    status_code: 200
+  register: alertmanager_health
+  retries: 5
+  delay: 5
+  until: alertmanager_health.status == 200
+
 - name: Cleanup temporary files
   file:
     path: "{{ item }}"
@@ -119,4 +188,6 @@
   loop:
     - "/tmp/prometheus-{{ prometheus_version }}.linux-amd64.tar.gz"
     - "/tmp/prometheus-{{ prometheus_version }}.linux-amd64"
+    - "/tmp/alertmanager-{{ alertmanager_version }}.linux-amd64.tar.gz"
+    - "/tmp/alertmanager-{{ alertmanager_version }}.linux-amd64"
   become: yes

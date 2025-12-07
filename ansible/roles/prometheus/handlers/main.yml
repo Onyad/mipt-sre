@@ -10,3 +10,10 @@
     state: restarted
     enabled: yes
   become: yes
+
+- name: restart alertmanager
+  systemd:
+    name: alertmanager
+    state: restarted
+    enabled: yes
+  become: yes
