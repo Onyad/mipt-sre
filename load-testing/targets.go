@@ -57,11 +57,9 @@ func (t *Targeter) generateReadTarget() vegeta.Target {
 
 	// Для эндпоинтов с ID добавляем случайный ID
 	if endpoint == "/Cities" && rand.Float32() < 0.9 {
-		// 30% времени запрашиваем конкретный город
 		cityID := t.cityIDs[rand.Intn(len(t.cityIDs))]
 		endpoint = fmt.Sprintf("/Cities/%d", cityID)
 	} else if endpoint == "/Forecast" && rand.Float32() < 0.9 {
-		// 30% времени запрашиваем конкретный прогноз
 		forecastID := rand.Intn(10) + 1
 		endpoint = fmt.Sprintf("/Forecast/%d", forecastID)
 	}

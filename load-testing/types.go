@@ -52,7 +52,7 @@ func DefaultProgressiveConfig() ProgressiveConfig {
 		StartRPS:       110,
 		MaxRPS:         500,
 		StepRPS:        10,
-		StepDuration:   30 * time.Second,
+		StepDuration:   120 * time.Second,
 		ErrorThreshold: 10.0,
 		SleepBetween:   2 * time.Second,
 	}

@@ -97,8 +97,8 @@ func findBreakingPoint(config TestConfig, progConfig ProgressiveConfig, targeter
 		metrics.Close()
 
 		errorRate := (1 - metrics.Success) * 100
-		fmt.Printf("  Success: %.2f%%, Throughput: %.2f req/s, P95: %v\n",
-			metrics.Success*100, metrics.Throughput, metrics.Latencies.P95)
+		fmt.Printf("  Success: %.2f%%, Throughput: %.2f req/s, P95: %v, P99: %v, time: %s\n",
+			metrics.Success*100, metrics.Throughput, metrics.Latencies.P95, metrics.Latencies.P99, time.Now().Format("15:04:05"))
 
 		if errorRate >= progConfig.ErrorThreshold {
 			fmt.Printf("🔴 Breaking point found at %d RPS (Error rate: %.2f%%)\n", rps, errorRate)
